@@ -1,0 +1,66 @@
+/* MAIA Body Office: banco no Supabase (o mesmo do Minhas Economias, mesmo login).
+   Uma tabela, body_docs, com um documento por linha (colecao, id, data).
+   Imita o banco do artifact (doc().set, doc().onSnapshot, collection().onSnapshot),
+   então a página segue igual. Recarrega tudo ao voltar pro app. */
+const Banco = (() => {
+  const sb = supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.key);
+  const ouvintes = [];
+  let linhas = [], userId = null, agendado = null;
+
+  const snapDoc = r => ({ exists: !!r, data: () => r && r.data });
+  const snapCol = rs => ({ docs: rs.map(r => ({ id: r.id, data: () => r.data })) });
+  function avisa() {
+    for (const o of ouvintes) {
+      const rs = linhas.filter(r => r.colecao === o.col && (o.id == null || r.id === o.id));
+      o.fn(o.id == null ? snapCol(rs) : snapDoc(rs[0]));
+    }
+  }
+
+  async function recarrega(tentativa = 0) {
+    const { data, error } = await sb.from('body_docs').select('colecao,id,data');
+    if (error) {
+      // token recém-emitido às vezes volta como "issued at future": a segunda tentativa passa
+      if (tentativa < 2 && /future|issued at|jwt/i.test(error.message || '')) {
+        await new Promise(r => setTimeout(r, 1200));
+        return recarrega(tentativa + 1);
+      }
+      ouvintes.forEach(o => o.fail && o.fail(error));
+      return;
+    }
+    linhas = data;
+    avisa();
+  }
+  const agenda = () => { clearTimeout(agendado); agendado = setTimeout(recarrega, 0); };
+
+  const db = {
+    doc(caminho) {
+      const [col, id] = caminho.split('/');
+      return {
+        onSnapshot(fn, fail) { ouvintes.push({ col, id, fn, fail }); agenda(); },
+        async set(data) {
+          const { error } = await sb.from('body_docs').upsert(
+            { user_id: userId, colecao: col, id, data, updated_at: new Date().toISOString() },
+            { onConflict: 'user_id,colecao,id' });
+          if (error) throw error;
+          linhas = linhas.filter(r => !(r.colecao === col && r.id === id)).concat({ colecao: col, id, data });
+        },
+      };
+    },
+    collection(col) {
+      return { onSnapshot(fn, fail) { ouvintes.push({ col, id: null, fn, fail }); agenda(); } };
+    },
+  };
+
+  async function sessao() {
+    const { data } = await sb.auth.getSession();
+    userId = data.session ? data.session.user.id : null;
+    return data.session;
+  }
+  async function entra(email, senha) {
+    const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+    if (error) throw error;
+    await sessao();
+  }
+
+  return { db, recarrega, sessao, entra };
+})();
