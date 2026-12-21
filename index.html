@@ -69,13 +69,9 @@ h3 span{font-weight:400;color:var(--faint);text-align:right}
 .rw{font:700 13px Oxanium,sans-serif;color:var(--ongold);background:var(--teal);padding:3px 6px;white-space:nowrap}
 .q.done .rw{background:var(--gold)}
 .qx{background:var(--pan2);border:2px solid var(--line);border-top:0;margin:-8px 0 8px;padding:10px 12px}
-.qx ul{list-style:none;margin:0 0 10px;padding:0;font-size:12.5px}
+.qx ul{list-style:none;margin:0;padding:0;font-size:12.5px}
 .qx li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:var(--mute)}
 .qx li span:last-child{font:600 12px Oxanium,sans-serif;white-space:nowrap}
-.tbs{display:flex;flex-wrap:wrap;gap:6px}
-.tb{background:var(--pan);border:2px solid var(--line);padding:7px 10px;cursor:pointer;font-size:12.5px;min-height:38px}
-.tb small{font:600 12px Oxanium,sans-serif;color:var(--mute);margin-left:5px}
-.tb.on{border-color:var(--goldT);color:var(--goldT)}
 .boss{margin-top:12px;padding:12px;border:2px dashed var(--red);color:var(--redT);font-size:13px}
 .boss b{font-family:Oxanium,sans-serif;color:var(--red);font-weight:700}
 .boss.win{border-color:var(--gold);color:var(--ink)}.boss.win b{color:var(--goldT)}
@@ -280,7 +276,7 @@ function vHoje(){
   const attr=`<div><h3>ATRIBUTOS DE HOJE<span>${t.kcal<=m.kcal?n0(m.kcal-t.kcal)+' kcal faltando':n0(t.kcal-m.kcal)+' kcal acima'}</span></h3>${st1('hp','Energia',t.kcal,m.kcal)}${st1('str','Proteína',t.p,m.p)}${st1('sta','Carbo',t.c,m.c)}${st1('res','Gordura',t.g,m.g)}${boss}<p class="small">Gasto estimado: ${n0(BO.gasto(kg,perfil))} kcal com ${n1(kg)} kg (fórmula da planilha). O dia fecha com as quatro missões, calorias entre 90% e 110% e proteína a partir de 90%.</p></div>`;
   const qs=plano.refeicoes.map(r=>{
     const e=dia.ref&&dia.ref[r.id]||{},on=!!e.ok,its=e.itens&&e.itens.length?e.itens:r.itens,isOpen=aberta===r.id;
-    return `<div class="q${on?' done':''}"><button class="bx" data-chk="${r.id}" aria-pressed="${on}" aria-label="Marcar ${esc(r.nome)}">${on?CHK:''}</button><button class="qn" data-open="${r.id}" aria-expanded="${isOpen}"><b>${esc(r.hora)} ${esc(r.nome)}</b><small${e.troca?' class="tr"':''}>${e.troca?'trocou por '+esc(e.troca):esc(its.map(i=>i.n).join(', '))} · ${n0(BO.kcal(BO.soma(its)))} kcal</small></button><span class="rw">+${BO.XP.refeicao} XP</span></div>${isOpen?`<div class="qx"><ul>${its.map(i=>`<li><span>${esc(i.n)}</span><span>${n1(i.p)}P ${n1(i.c)}C ${n1(i.g)}G</span></li>`).join('')}</ul><div class="tbs"><button class="tb${!e.troca?' on':''}" data-troca="" data-r="${r.id}">Plano<small>${n0(BO.kcal(BO.soma(r.itens)))}</small></button>${trocas.map(tr=>`<button class="tb${e.troca===tr.nome?' on':''}" data-troca="${esc(tr.id)}" data-r="${r.id}">${esc(tr.nome)}<small>${n0(BO.kcal(BO.soma(tr.itens)))}</small></button>`).join('')}</div></div>`:''}`}).join('');
+    return `<div class="q${on?' done':''}"><button class="bx" data-chk="${r.id}" aria-pressed="${on}" aria-label="Marcar ${esc(r.nome)}">${on?CHK:''}</button><button class="qn" data-open="${r.id}" aria-expanded="${isOpen}"><b>${esc(r.hora)} ${esc(r.nome)}</b><small${e.troca?' class="tr"':''}>${e.troca?'trocou por '+esc(e.troca):esc(its.map(i=>i.n).join(', '))} · ${n0(BO.kcal(BO.soma(its)))} kcal</small></button><span class="rw">+${BO.XP.refeicao} XP</span></div>${isOpen?`<div class="qx"><ul>${its.map(i=>`<li><span>${esc(i.n)}</span><span>${n1(i.p)}P ${n1(i.c)}C ${n1(i.g)}G</span></li>`).join('')}</ul></div>`:''}`}).join('');
   const ex=dia.extras||[];
   const quests=`<div><h3>MISSÕES DO DIA<span>${feitas}/${plano.refeicoes.length}</span></h3>${qs}${ex.length?`<h3>FORA DO PLANO<span>${n0(ex.reduce((a,i)=>a+BO.kcal(i),0))} kcal</span></h3><ul class="lst">${ex.map(i=>`<li><span>${esc(i.n)}</span><span>${n0(BO.kcal(i))} kcal</span></li>`).join('')}</ul>`:''}</div>`;
   const ord=alimentos.slice().sort((a,b)=>(a.ordem||0)-(b.ordem||0));
@@ -377,7 +373,7 @@ function vHome(){
   const cHoje=`<a class="hc" href="#hoje"><h3>HOJE<span>${feitas}/${plano.refeicoes.length} missões</span></h3><div class="stat hp"><span>Energia</span>${bar('',pct(t.kcal,m.kcal))}<em>${n0(t.kcal)}/${n0(m.kcal)}</em></div><div class="stat str"><span>Proteína</span>${bar('',pct(t.p,m.p))}<em>${n0(t.p)}/${n0(m.p)}</em></div><p class="small">${fech?'Dia fechado.':'Fecha com as quatro missões, calorias entre 90% e 110% e proteína a partir de 90%.'}</p><span class="go">abrir Hoje</span></a>`;
   const cCorpo=`<a class="hc" href="#corpo"><h3>CORPO<span>${quando(pr.medir,'medir')}</span></h3><div class="kv"><div><b>${sh?n3(sh.valor):'-'}</b><small>shape${sh?' · level '+SL.n:''}</small></div><div><b>${c40?n1(c40):'-'}</b><small>braço contraído</small></div></div>${bar('gd',sh?pct(sh.valor-1.2,1.618-1.2):0,12)}<p class="small">Road to 1.618 e Road to 40. ${quando(pr.pesar,'Pesar')}.</p><span class="go">abrir Corpo</span></a>`;
   const cJogo=`<a class="hc" href="#jogo"><h3>JOGO<span>level ${L.n}</span></h3><div class="kv"><div><b>${seq}</b><small>${seq===1?'dia seguido':'dias seguidos'}</small></div><div><b>${n0(L.ate-x.total)}</b><small>XP pro level ${L.n+1}</small></div></div><p class="small">${alvo?'Próximo troféu: '+esc(alvo.nome)+' ('+esc(alvo.prog)+').':'Todos os troféus conquistados.'}</p><span class="go">abrir Jogo</span></a>`;
-  const como=`<details class="ref full"><summary>COMO O APP FUNCIONA</summary><ul class="como"><li><b>Hoje</b>: as quatro refeições do plano são as missões do dia. Marca quando comer, ou toca no nome pra trocar por outra refeição pronta. As barras mostram calorias e macros do dia.</li><li><b>Corpo</b>: o boneco muda de forma com as tuas medidas. A missão principal é o shape (volta do ombro ÷ cintura) chegar em 1,618; a outra é o braço contraído chegar em 40.</li><li><b>Jogo</b>: tudo que tu faz vira XP e sobe o level. O calendário mostra os dias fechados e os troféus mostram o que falta conquistar.</li><li><b>Comigo</b>: me fala "comi X", "pesei Y" ou manda as medidas, e eu lanço aqui.</li></ul></details>`;
+  const como=`<details class="ref full"><summary>COMO O APP FUNCIONA</summary><ul class="como"><li><b>Hoje</b>: as quatro refeições do plano são as missões do dia. Marca quando comer, ou toca no nome pra ver os itens. Comeu outra coisa: me conta e eu ajusto. As barras mostram calorias e macros do dia.</li><li><b>Corpo</b>: o boneco muda de forma com as tuas medidas. A missão principal é o shape (volta do ombro ÷ cintura) chegar em 1,618; a outra é o braço contraído chegar em 40.</li><li><b>Jogo</b>: tudo que tu faz vira XP e sobe o level. O calendário mostra os dias fechados e os troféus mostram o que falta conquistar.</li><li><b>Comigo</b>: me fala "comi X", "pesei Y" ou manda as medidas, e eu lanço aqui.</li></ul></details>`;
   return `<h3>PRÓXIMA MISSÃO<span>hoje</span></h3>${next}<div class="hgrid">${cHoje}${cCorpo}${cJogo}</div>${como}`;
 }
 
@@ -404,8 +400,6 @@ document.addEventListener('click',e=>{
   if(c){const id=c.dataset.chk;salvaDia(d=>{const r=d.ref[id]||{};r.ok=!r.ok;if(!r.ok){delete r.itens;delete r.troca}d.ref[id]=r});return}
   const o=e.target.closest('[data-open]');
   if(o){aberta=aberta===o.dataset.open?null:o.dataset.open;render();return}
-  const tb=e.target.closest('[data-troca]');
-  if(tb){const id=tb.dataset.r,tr=trocas.find(t=>t.id===tb.dataset.troca);salvaDia(d=>{d.ref[id]=tr?{ok:true,itens:tr.itens,troca:tr.nome}:{ok:true}});return}
   const g=e.target.closest('[data-g]');
   if(g&&g.dataset.g){parte=g.dataset.g;render();return}
   if(e.target.closest('#tema')){const t=escuro()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem(TK,t)}catch(err){}render();return}
