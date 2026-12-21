@@ -1,12 +1,12 @@
-/* MAIA Body Office: service worker.
+/* Habits: service worker.
    Guarda o app pra abrir rápido e offline. Supabase (dados e login) sempre na rede.
    Subir a versão do CACHE a cada mudança de página ou de conta. */
 
-const CACHE = 'maiabody-v4';
+const CACHE = 'maiabody-v5';
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const LOCAL = [
   './', 'index.html', 'config.js', 'banco.js', 'logica.js',
-  'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'manifest.webmanifest', 'icon.svg?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2', 'apple-touch-icon.png?v=2',
 ];
 
 self.addEventListener('install', e => {
