@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Habits</title>
-<meta name="theme-color" content="#1f1c33">
+<meta name="theme-color" content="#121a2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Habits">
@@ -14,37 +14,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Ficha de personagem: noite roxa, painéis em blocos, dourado pra o que é conquista.
+/* Ficha de personagem em azul cobalto: painéis arredondados, o azul marca o que está feito.
    Oxanium nos números e rótulos de jogo, Sora no texto. */
-:root{color-scheme:dark;--bg:#1f1c33;--deep:#16132a;--pan:#2a2644;--pan2:var(--pan2);--done:var(--done);--sel:var(--sel);--hov:var(--hov);--track:var(--track);--line:#3b3660;--line2:var(--line2);--ink:#efe9dc;--ink2:var(--ink2);--mute:#a9a1c9;--faint:#6d6696;--tab:var(--tab);--gold:#f2c14e;--gold2:#e8b23a;--gold3:#c9952a;--goldT:#f2c14e;--goldDim:var(--goldDim);--ongold:#1f1c33;--red:#e0565b;--redT:var(--redT);--org:#ff9f43;--teal:#45c4b0;--pur:#8f7ae6}
-:root[data-theme=light]{color-scheme:light;--bg:#efedf6;--deep:#ffffff;--pan:#ffffff;--pan2:#f7f5fc;--done:#fbf6e6;--sel:#fff4d6;--hov:#ece8f7;--track:#e4e0f0;--line:#d6d1ea;--line2:#c4bedc;--ink:#1f1c33;--ink2:#3a3555;--mute:#5e5880;--faint:#9a94b8;--tab:#7a7499;--gold:#f2c14e;--gold2:#c9952a;--gold3:#d9a531;--goldT:#a8740a;--goldDim:#f7e3ab;--ongold:#1f1c33;--red:#d43f45;--redT:#b3262c;--org:#f08a24;--teal:#1f9e89;--pur:#7a63db}
+:root{color-scheme:dark;--bg:#121a2a;--deep:#0c1220;--pan:#19233a;--pan2:#1f2b45;--done:#1b2a4f;--sel:#1b2a4f;--hov:#24314f;--track:#26324e;--line:#2a3654;--line2:#36446a;--ink:#e8edf7;--ink2:#c9d2e6;--mute:#9daac6;--faint:#5f6c8c;--tab:#7d89a8;--ac:#5b8ff0;--ac2s:#3f6fd0;--ac3:#4a7fe0;--acT:#7fa8f5;--acDim:#1b2a4f;--onac:#0c1220;--red:#e0565b;--redT:#f07a7e;--org:#ff9f43;--teal:#45c4b0;--pur:#8f7ae6}
+:root[data-theme=light]{color-scheme:light;--bg:#eef2fa;--deep:#ffffff;--pan:#ffffff;--pan2:#f5f7fc;--done:#eef3fd;--sel:#dfe8fb;--hov:#e6ecf8;--track:#e3e9f5;--line:#d5ddef;--line2:#c0cbe3;--ink:#172036;--ink2:#2f3a55;--mute:#56627f;--faint:#97a2bd;--tab:#6b7794;--ac:#2f62d0;--ac2s:#244fae;--ac3:#3d70dc;--acT:#2f62d0;--acDim:#dfe8fb;--onac:#ffffff;--red:#d43f45;--redT:#b3262c;--org:#f08a24;--teal:#1f9e89;--pur:#7a63db}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Sora,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(16px,env(safe-area-inset-left,0px))}
 button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .note{color:var(--mute);font-size:12.5px;text-align:center;margin:0 0 12px}
 .note:empty{display:none}
 /* topo: o personagem */
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
-.star{position:relative;width:64px;height:64px;flex:none;display:block}
-.star svg{width:100%;height:100%;display:block}
-.star span{position:absolute;inset:0;display:grid;place-items:center;padding-top:5px;font:700 20px Oxanium,sans-serif;color:var(--ongold)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.ic{position:relative;width:60px;height:60px;flex:none;display:block}
+.ic svg{width:100%;height:100%;display:block}
+.ic span{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:14px;font:800 15px Oxanium,sans-serif;color:#1c2230}
 .name{display:block;font:700 20px Sora;letter-spacing:.01em;color:var(--ink);text-decoration:none}
-.star-link{display:block}
 .tema{align-self:start}
 .tema svg{width:16px;height:16px}
 .cls{color:var(--mute);font-size:12.5px}
-.xp{margin-top:7px;height:12px;background:var(--track);border:2px solid var(--line2);position:relative}
-.xp i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--gold) 0 9px,var(--gold3) 9px 11px)}
-.xpt{display:flex;justify-content:space-between;font:600 12px Oxanium,sans-serif;color:var(--mute);margin-top:4px}
+.bar{display:block;height:7px;border-radius:4px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.hero .bar{margin-top:7px}
+.bt{display:flex;justify-content:space-between;gap:8px;font:600 11.5px Oxanium,sans-serif;color:var(--mute);margin-top:4px}
 .dia{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px}
-.rb{width:36px;height:36px;background:var(--pan);border:2px solid var(--line);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;font:700 14px Oxanium,sans-serif}
+.rb{width:36px;height:36px;background:var(--pan);border:1px solid var(--line);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;font:700 14px Oxanium,sans-serif}
 .rb:disabled{opacity:.35;cursor:default}
 #diaTxt{font:600 13px Oxanium,sans-serif;min-width:5.5em;text-align:center}
-.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 4px}
-.chip{display:block;background:var(--pan);border:2px solid var(--line);padding:8px 10px;text-align:center;text-decoration:none;color:inherit}
-.chip b{display:block;font:700 20px Oxanium,sans-serif;color:var(--goldT);white-space:nowrap}
+.chip{display:block;background:var(--pan);border:1px solid var(--line);padding:8px 10px;text-align:center;text-decoration:none;color:inherit}
+.chip b{display:block;font:700 20px Oxanium,sans-serif;color:var(--acT);white-space:nowrap}
 .chip small{font-size:11px;color:var(--mute)}
 /* blocos */
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start}
@@ -52,39 +51,38 @@ button{font:inherit;color:inherit}
 h3{font:700 12.5px Oxanium,sans-serif;color:var(--mute);margin:22px 0 9px;letter-spacing:.06em;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 h3 span{font-weight:400;color:var(--faint);text-align:right}
 .stat{display:grid;grid-template-columns:5.4em minmax(0,1fr) 6.6em;gap:8px;align-items:center;margin-bottom:10px;font-size:13px}
-.seg{height:16px;background:var(--track);border:2px solid var(--line);position:relative;display:block}
-.seg i{position:absolute;inset:0 auto 0 0;max-width:100%;background:repeating-linear-gradient(90deg,var(--k) 0 8px,transparent 8px 10px)}
+.seg{height:10px;background:var(--track);border-radius:5px;position:relative;display:block;overflow:hidden}
+.seg i{position:absolute;inset:0 auto 0 0;max-width:100%;background:var(--k);border-radius:5px}
 .stat em{font:600 12.5px Oxanium,sans-serif;font-style:normal;text-align:right;color:var(--ink2);white-space:nowrap}
-.hp{--k:var(--red)}.str{--k:var(--org)}.sta{--k:var(--teal)}.res{--k:var(--pur)}.gd{--k:var(--gold)}
+.hp{--k:var(--red)}.str{--k:var(--org)}.sta{--k:var(--teal)}.res{--k:var(--pur)}.gd{--k:var(--ac)}
+.q,.slot,.mq,.chip,details.ref,.hist,.boss,.alerta{border-radius:12px}.qx{border-radius:0 0 12px 12px}.rb,.bx,form.peso input,form.peso button,.login input,.login button{border-radius:10px}dialog.login{border-radius:16px}.cal b{border-radius:7px}
 .stat.over em{color:var(--red)}
-.q{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--pan);border:2px solid var(--line);padding:8px 10px;margin-bottom:8px}
-.q.done{border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--done)}
-.bx{width:44px;height:44px;border:3px solid var(--faint);background:none;display:grid;place-items:center;cursor:pointer;padding:0}
-.q.done .bx{background:var(--gold);border-color:var(--gold)}
+.q{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--pan);border:1px solid var(--line);padding:8px 10px;margin-bottom:8px}
+.q.done{border-color:color-mix(in srgb,var(--ac) 45%,transparent);background:var(--done)}
+.bx{width:44px;height:44px;border:2px solid var(--faint);background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.q.done .bx{background:var(--ac);border-color:var(--ac)}
 .qn{all:unset;cursor:pointer;display:block;min-height:40px;align-content:center}
 .qn b{display:block;font-size:14px;font-weight:600}
 .qn small{display:block;color:var(--mute);font-size:11.5px;line-height:1.35}
-.q.done .qn b{color:var(--goldT)}
+.q.done .qn b{color:var(--acT)}
 .qn small.tr{color:var(--teal)}
-.rw{font:700 13px Oxanium,sans-serif;color:var(--ongold);background:var(--teal);padding:3px 6px;white-space:nowrap}
-.q.done .rw{background:var(--gold)}
-.qx{background:var(--pan2);border:2px solid var(--line);border-top:0;margin:-8px 0 8px;padding:10px 12px}
+.qx{background:var(--pan2);border:1px solid var(--line);border-top:0;margin:-8px 0 8px;padding:10px 12px}
 .qx ul{list-style:none;margin:0;padding:0;font-size:12.5px}
 .qx li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:var(--mute)}
 .qx li span:last-child{font:600 12px Oxanium,sans-serif;white-space:nowrap}
 .boss{margin-top:12px;padding:12px;border:2px dashed var(--red);color:var(--redT);font-size:13px}
 .boss b{font-family:Oxanium,sans-serif;color:var(--red);font-weight:700}
-.boss.win{border-color:var(--gold);color:var(--ink)}.boss.win b{color:var(--goldT)}
+.boss.win{border-color:var(--ac);color:var(--ink)}.boss.win b{color:var(--acT)}
 .lst{list-style:none;margin:0;padding:0}
 .lst li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
-.lst li span:last-child{font:600 12.5px Oxanium,sans-serif;color:var(--goldT);white-space:nowrap}
+.lst li span:last-child{font:600 12.5px Oxanium,sans-serif;color:var(--acT);white-space:nowrap}
 .small{color:var(--mute);font-size:12px;margin:10px 0 0}
-details.ref{margin-top:22px;background:var(--pan);border:2px solid var(--line);padding:12px}
+details.ref{margin-top:22px;background:var(--pan);border:1px solid var(--line);padding:12px}
 details.ref summary{cursor:pointer;font:700 12.5px Oxanium,sans-serif;color:var(--mute);letter-spacing:.06em;list-style:none;display:flex;justify-content:space-between}
 details.ref summary::after{content:"+"}details.ref[open] summary::after{content:"-"}
 .scroll{overflow-x:auto}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-.tbl th{font:600 12px Oxanium,sans-serif;color:var(--mute);text-align:right;padding:0 6px 7px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl th{font:600 12px Oxanium,sans-serif;color:var(--mute);text-align:right;padding:0 6px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl td{padding:6px;border-bottom:1px dashed var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tbl th:first-child,.tbl td:first-child{text-align:left;padding-left:0}
 .tbl th:last-child,.tbl td:last-child{padding-right:0}
@@ -93,78 +91,122 @@ details.ref summary::after{content:"+"}details.ref[open] summary::after{content:
 .up{color:var(--teal)!important}.dn{color:var(--red)!important}
 /* Corpo */
 .gear{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,240px) minmax(0,1fr);gap:8px;align-items:center;max-width:780px;margin:0 auto}
-.slot{all:unset;display:block;box-sizing:border-box;width:100%;background:var(--pan);border:2px solid var(--line);padding:6px 9px;margin-bottom:6px;cursor:pointer}
+.slot{all:unset;display:block;box-sizing:border-box;width:100%;background:var(--pan);border:1px solid var(--line);padding:6px 9px;margin-bottom:6px;cursor:pointer}
 .slot small{display:block;color:var(--mute);font-size:11px}
 .slot b{font:700 15px Oxanium,sans-serif;white-space:nowrap}
 .slot em{font:600 12px Oxanium,sans-serif;font-style:normal;margin-left:4px;white-space:nowrap}
 .slot.bad{border-color:var(--red)}
-.slot.sel{border-color:var(--gold);background:var(--sel)}
+.slot.sel{border-color:var(--ac);background:var(--sel)}
 .fig svg{display:block;width:100%;height:auto;max-height:440px}
 .fig .pt{cursor:pointer}
 .fig .pt:hover{fill:var(--hov)}
 .lg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--mute);margin-top:4px}
-.hist{background:var(--pan);border:2px solid var(--gold);padding:10px 12px;margin:10px auto 0;max-width:780px}
+.hist{background:var(--pan);border:2px solid var(--ac);padding:10px 12px;margin:10px auto 0;max-width:780px}
 .hist h3{margin:4px 0}
 .hist .lst{margin-bottom:8px}
 .hist .lst li span:first-child{color:var(--mute)}
-.mq{background:var(--pan);border:2px solid var(--gold);padding:12px;margin-bottom:10px}
+.mq{background:var(--pan);border:2px solid var(--ac);padding:12px;margin-bottom:10px}
 .mq.s{border-color:var(--line)}
 .mq .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.mq .t b{font:700 13px Oxanium,sans-serif;color:var(--goldT)}
+.mq .t b{font:700 13px Oxanium,sans-serif;color:var(--acT)}
 .mq .t span{font:700 20px Oxanium,sans-serif;white-space:nowrap}
 .mq small{color:var(--mute);font-size:12px;display:block}
 .mq .seg{margin:8px 0 6px}
 .alerta{margin-top:8px;padding:8px 10px;border:2px solid var(--red);color:var(--redT);font-size:12.5px}
 .tw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 form.peso{display:flex;gap:8px;margin-top:8px}
-form.peso input{flex:1;font:16px Sora,sans-serif;padding:9px 12px;border:2px solid var(--line);background:var(--track);color:var(--ink);min-height:44px;border-radius:0}
-form.peso button{border:0;background:var(--gold);color:var(--ongold);font:700 13px Oxanium,sans-serif;padding:0 14px;min-height:44px;cursor:pointer}
+form.peso input{flex:1;font:16px Sora,sans-serif;padding:9px 12px;border:1px solid var(--line);background:var(--track);color:var(--ink);min-height:44px;border-radius:0}
+form.peso button{border:0;background:var(--ac);color:var(--onac);font:700 13px Oxanium,sans-serif;padding:0 14px;min-height:44px;cursor:pointer}
 /* Login */
-dialog.login{border:2px solid var(--line);background:var(--pan);color:var(--ink);padding:22px;width:min(360px,calc(100vw - 32px))}
+dialog.login{border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:22px;width:min(360px,calc(100vw - 32px))}
 dialog.login::backdrop{background:var(--bg)}
-.login h2{margin:0 0 4px;font:800 26px Oxanium,sans-serif;letter-spacing:.08em;text-align:center;color:var(--goldT)}
+.login h2{margin:0 0 4px;font:800 26px Oxanium,sans-serif;letter-spacing:.08em;text-align:center;color:var(--acT)}
 .login p{margin:0 0 16px;text-align:center;color:var(--mute);font-size:12.5px}
 .login label{display:block;margin-bottom:10px;font:600 12px Oxanium,sans-serif;letter-spacing:.06em;color:var(--mute)}
-.login input{display:block;width:100%;margin-top:4px;font:16px Sora,sans-serif;padding:9px 12px;border:2px solid var(--line);background:var(--track);color:var(--ink);min-height:44px;border-radius:0}
-.login button{width:100%;margin-top:6px;border:0;background:var(--gold);color:var(--ongold);font:700 14px Oxanium,sans-serif;min-height:44px;cursor:pointer}
+.login input{display:block;width:100%;margin-top:4px;font:16px Sora,sans-serif;padding:9px 12px;border:1px solid var(--line);background:var(--track);color:var(--ink);min-height:44px;border-radius:0}
+.login button{width:100%;margin-top:6px;border:0;background:var(--ac);color:var(--onac);font:700 14px Oxanium,sans-serif;min-height:44px;cursor:pointer}
 .login .erro{color:var(--redT);margin:4px 0 0}
 .login .erro:empty{display:none}
 /* Jogo */
-.big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
-.big .star{width:104px;height:104px}.big .star span{font-size:34px;padding-top:8px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:420px}
 .cal span{font:600 12px Oxanium,sans-serif;color:var(--faint);text-align:center}
 .cal b{aspect-ratio:1;display:grid;place-items:center;font:600 12px Oxanium,sans-serif;background:var(--pan);color:var(--faint)}
-.cal b.f{background:var(--gold);color:var(--ongold)}.cal b.p{background:var(--goldDim);color:var(--goldT)}.cal b.h{outline:2px solid var(--ink);outline-offset:-2px}.cal b.x{background:none}.cal b.fu{background:none;color:var(--line2)}
+.cal b.f{background:var(--ac);color:var(--onac)}.cal b.p{background:var(--acDim);color:var(--acT)}.cal b.h{outline:2px solid var(--ink);outline-offset:-2px}.cal b.x{background:none}.cal b.fu{background:none;color:var(--line2)}
 .calh{display:flex;gap:6px}
 .tro{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px}
 .tro div{text-align:center;font-size:11px;color:var(--mute);line-height:1.25}
-.tro svg{width:44px;height:50px;display:block;margin:0 auto 5px}
+.tro svg{width:40px;height:40px;display:block;margin:0 auto 5px}
+.tro .off svg{opacity:.3}
 .tro b{display:block;font-weight:600;color:var(--ink);font-size:11.5px}
 .tro .off b{color:var(--faint)}
 .tro small{display:block;font:600 11.5px Oxanium,sans-serif;color:var(--faint);margin-top:2px}
 /* Home */
-.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.hc{display:flex;flex-direction:column;background:var(--pan);border:2px solid var(--line);padding:4px 14px 14px;text-decoration:none;color:inherit}
-.hc:hover{border-color:var(--gold)}
-.hc h3{margin:12px 0 10px;color:var(--goldT)}
-.hc .stat{grid-template-columns:5em minmax(0,1fr) 6.6em}
-.hc .small{margin:8px 0 12px}
-.hc .go{margin-top:auto;font:700 12.5px Oxanium,sans-serif;color:var(--goldT);letter-spacing:.04em}
-.hc .go::after{content:" >"}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.kv b{display:block;font:700 24px Oxanium,sans-serif;color:var(--ink)}
-.kv small{color:var(--mute);font-size:12px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.card h3{margin:0 0 10px}
+.card.hj{background:var(--acDim);border-color:transparent}
+.hcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:start}
+.chk{width:20px;height:20px;border-radius:6px;border:2px solid var(--faint);display:inline-grid;place-items:center;flex:none}
+.chk.on{background:var(--ac);border-color:var(--ac)}
+.chk.on::after{content:"";width:5px;height:10px;border:solid var(--onac);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ring{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center}
+.ring svg{width:72px;height:72px;transform:rotate(-90deg)}
+.ring b{display:block;font:800 22px/1 Oxanium,sans-serif}
+.ring small{font-size:11.5px;color:var(--mute);line-height:1.25;display:block;margin-top:3px}
+.ref4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.ref4 button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--pan);border-radius:10px;padding:8px 4px 7px;display:grid;justify-items:center;gap:3px;text-align:center}
+.ref4 .t{font:600 11px Oxanium,sans-serif;color:var(--mute)}
+.ref4 .n{font-size:12px;font-weight:600;line-height:1.2}
+.ref4 .k{font:600 11px Oxanium,sans-serif;color:var(--faint)}
+.ref4 .done{opacity:.6}
+.hab3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.hab3 button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--pan);border-radius:10px;padding:9px 8px;display:flex;gap:7px;align-items:center;font-size:12.5px;font-weight:600;min-height:44px}
+.hab3 button.aberto{outline:2px solid var(--ac);outline-offset:-2px}
+.tp{background:var(--pan);border-radius:10px;padding:10px;margin-top:6px}
+.tp small{display:block;color:var(--mute);font-size:11.5px;margin-bottom:7px}
+.tpb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tpb button{border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:8px 2px;font:600 12px Sora,sans-serif;cursor:pointer;min-height:40px}
+.tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tpl button{border:0;background:var(--ac);color:var(--onac);border-radius:14px;padding:5px 10px;font:600 12px Sora,sans-serif;cursor:pointer}
+.sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.sem span{font:600 11px Oxanium,sans-serif;color:var(--faint)}
+.sem b{aspect-ratio:1;border-radius:8px;background:var(--track);margin:4px 0 6px;font:600 12px/1 Oxanium,sans-serif;display:grid;place-items:center;color:var(--faint)}
+.sem b.f{background:var(--ac);color:var(--onac)}.sem b.p{background:var(--acDim);color:var(--acT);box-shadow:inset 0 0 0 1.5px var(--ac)}
+.sem b.h{outline:2px solid var(--ink);outline-offset:2px}
+.d3{display:flex;justify-content:center;gap:3px}
+.d3 i{width:6px;height:6px;border-radius:50%;background:var(--track)}
+.d3 i.on{background:var(--ink)}
+.leg{display:grid;gap:3px;font-size:11.5px;color:var(--mute);margin-top:10px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.linha{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mute);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.linha b{color:var(--ink)}
+.atv{display:grid;gap:13px}
+.atv>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.atv .nm{font-size:13.5px;font-weight:600}
+.atv .nm small{display:block;font-weight:400;font-size:11.5px;color:var(--mute)}
+.atv .qt{font:800 22px/1 Oxanium,sans-serif}
+.atv .bar{grid-column:1/3}
+.atv .mk{grid-column:1/3;display:flex;justify-content:space-between;gap:8px;font:600 10.5px Oxanium,sans-serif;color:var(--faint);margin-top:-1px}
+.trs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trs div{display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;font-size:11px;line-height:1.25;color:var(--mute);background:var(--pan2);border-radius:10px;padding:9px 5px 8px}
+.trs svg{width:30px;height:30px}
+.trs .off svg{opacity:.3}
+.trs .on{color:var(--ink)}
+.trs em{font:600 10.5px Oxanium,sans-serif;font-style:normal;color:var(--acT)}
+.niv{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.niv svg{width:34px;height:34px;display:block}
+.niv .bar{margin-top:5px}
+.niv em{font:600 12.5px Oxanium,sans-serif;font-style:normal;color:var(--mute);white-space:nowrap}
 .como{margin:12px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2);display:grid;gap:8px}
-.como b{color:var(--goldT)}
+.como b{color:var(--acT)}
 a.qn{text-decoration:none;color:inherit}
-@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hcols{grid-template-columns:minmax(0,1fr)}}
 /* abas */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--deep);border-top:2px solid var(--line);padding:8px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left,0px))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--deep);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left,0px))}
 nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 nav.tabs a{display:grid;justify-items:center;gap:3px;padding:7px 0;text-decoration:none;color:var(--tab);font:600 12.5px Oxanium,sans-serif}
 nav.tabs a svg{width:22px;height:22px}
-nav.tabs a.on{color:var(--goldT);background:var(--pan)}
+nav.tabs a.on{color:var(--acT);background:var(--pan)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.gear{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 6px}.gear>.fig{grid-column:1/-1;order:-1;width:min(100%,250px);margin:0 auto 10px}.slot{padding:5px 6px}.slot small{font-size:10px}.slot b{font-size:12px}.slot em{display:block;margin:0}.chip b{font-size:17px}h3 span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -205,10 +247,12 @@ const DS=['dom','seg','ter','qua','qui','sex','sáb'],MS=['janeiro','fevereiro',
 const hojeISO=()=>BO.iso(new Date());
 const dtxt=s=>{const[,m,d]=s.split('-');return d+'/'+m};
 const pct=(v,t)=>t?Math.max(0,Math.min(100,v/t*100)):0;
-const STAR='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3l8.6 18.6 20.4 2.3-15.2 13.8 4.3 20.1L32 47.6 13.9 57.8l4.3-20.1L3 23.9l20.4-2.3z" style="fill:var(--gold);stroke:var(--gold2)" stroke-width="3" stroke-linejoin="round"/></svg>';
-const star=n=>`<span class="star">${STAR}<span>${n}</span></span>`;
-const CUP=on=>`<svg viewBox="0 0 44 50" aria-hidden="true"><path d="M11 4h22v12c0 8-5 13-11 13S11 24 11 16zM11 8H4c0 8 4 11 8 11M33 8h7c0 8-4 11-8 11M22 29v9M13 46h18l-2-8H15z" style="fill:var(${on?'--gold':'--pan'});stroke:var(${on?'--gold2':'--line'})" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
-const CHK='<svg width="20" height="20" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-7" stroke="#1f1c33" stroke-width="3" fill="none"/></svg>';
+/* Troféu na cor do nível: bronze, prata, ouro, platina e cobalto */
+const COR=[['#c98a5a','#8f5a34'],['#aab3bd','#6f7884'],['#d6b665','#9c7f30'],['#a9c8e6','#6a8fb4'],['#5b8ff0','#3f6fd0']];
+const TROFEU='M18 6h28v14c0 9-6 16-14 16S18 29 18 20zM18 11H8v5c0 7 5 11 11 11M46 11h10v5c0 7-5 11-11 11M28 36h8v10h-8zM20 46h24v8H20zM16 54h32v5H16z';
+const CUP=nv=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${TROFEU}" style="fill:${COR[nv][0]};stroke:${COR[nv][1]}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+const CHK='<svg width="20" height="20" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7l3 3 7-7" style="stroke:var(--onac)" stroke-width="3" fill="none"/></svg>';
+const pb=w=>`<span class="bar"><i style="width:${Math.max(0,Math.min(100,w)).toFixed(1)}%"></i></span>`;
 const bar=(cls,w,h)=>`<span class="seg ${cls}"${h?` style="height:${h}px"`:''}><i style="width:${w.toFixed(1)}%"></i></span>`;
 
 /* Tema: escuro por padrão; a escolha fica neste aparelho */
@@ -221,7 +265,7 @@ const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 /* Estado */
 let db=null,ok=false,exemplo=false;
 let perfil=null,plano=null,dias={},meds=[],pesos=[];
-let sel=hojeISO(),aberta=null,parte='bracoD',calOff=0,erroTxt='';
+let sel=hojeISO(),aberta=null,parte='bracoD',calOff=0,erroTxt='',tpAberto=false;
 
 /* Dados de exemplo: só com ?exemplo no endereço (pra conferir a tela), nunca são salvos */
 function carregaExemplo(){
@@ -235,7 +279,8 @@ function carregaExemplo(){
   const h=hojeISO(),cheio={ref:{r09:{ok:true},r12:{ok:true},r15:{ok:true},r20:{ok:true}}};
   dias={};for(let i=1;i<=9;i++)if(i!==6)dias[BO.soma1(h,-i)]=cheio;
   dias[BO.soma1(h,-6)]={ref:{r09:{ok:true},r12:{ok:true}}};
-  dias[h]={ref:{r09:{ok:true},r12:{ok:true,itens:[{n:'400 g de arroz',p:8,c:96,g:1},{n:'300 g de lentilha',p:24,c:60,g:1},{n:'10 g de azeite',p:0,c:0,g:8.5}],troca:'Arroz e lentilha'}},extras:[{n:'1 banana',p:0,c:23,g:0}]};
+  [[1,['academia'],1,0],[2,[],0,1],[3,['futebol'],1,0],[4,['academia'],0,1],[5,['casa'],1,1],[7,['academia','futebol'],0,0],[8,[],1,1],[9,['academia'],0,0]].forEach(([i,t,a,m])=>{dias[BO.soma1(h,-i)]=Object.assign({},dias[BO.soma1(h,-i)],{treinos:t,along:!!a,medit:!!m})});
+  dias[h]={treinos:['academia'],ref:{r09:{ok:true},r12:{ok:true,itens:[{n:'400 g de arroz',p:8,c:96,g:1},{n:'300 g de lentilha',p:24,c:60,g:1},{n:'10 g de azeite',p:0,c:0,g:8.5}],troca:'Arroz e lentilha'}},extras:[{n:'1 banana',p:0,c:23,g:0}]};
   meds=[{id:'m24',data:'2024-01-01',rotulo:'2024',aprox:true,v:{ombroFrente:59.5,torax:102,cintura:78,abdomen:83.5,quadril:100,bracoD:30,bracoE:30,antD:25,antE:25,coxaD:62,coxaE:59,pantD:38,pantE:38}},
     {id:'m25',data:'2025-01-01',rotulo:'2025',aprox:true,v:{ombroFrente:66,torax:106,quadril:107,bracoD:33.5,bracoE:33.5,antD:28,antE:28,coxaD:65,coxaE:65,pantD:40,pantE:40}},
     {id:'mx',data:BO.soma1(h,-3),v:{ombro:121,ombroFrente:66.5,torax:105,cintura:86,abdomen:88,quadril:106,bracoD:34,bracoE:33.5,bracoCD:37.5,bracoCE:37,antD:28.5,antE:28,coxaD:65.5,coxaE:65,pantD:40,pantE:39.5}}];
@@ -250,16 +295,23 @@ const rot=m=>m.rotulo||dtxt(m.data)+'/'+m.data.slice(2,4);
 const dlt=v=>(v>0?'+':'-')+n1(Math.abs(v));
 const cls=(dir,dv)=>!dv||!dir?'':(dir*dv>0?'up':'dn');
 
-/* Topo: o personagem, igual nas três abas */
+/* Topo, igual em todas as abas: o troféu do nível atual e quanto falta pra fechar o nível */
 function hero(){
-  const h=hojeISO(),d=BO.entre(sel,h);
   $('note').textContent=exemplo?'Dados de exemplo.':erroTxt;
   [...$('tabs').children].forEach(a=>a.classList.toggle('on',a.hash==='#'+tab()));
   if(!pronto()){$('hero').innerHTML='';return}
-  const m=meta(),s=st(),x=BO.xp(s),L=BO.level(x.total),seq=BO.sequencia(dias,plano,m,h),sh=BO.shapeAtual(meds),cq=BO.conquistas(s);
-  $('hero').innerHTML=`<div class="hero"><a href="#home" class="star-link" aria-label="Home">${star(L.n)}</a><div><a href="#home" class="name">Maia</a><div class="cls">Level ${L.n} · rumo ao 1,618</div><div class="xp"><i style="width:${L.pct.toFixed(1)}%"></i></div><div class="xpt"><span>${n0(x.total)} XP</span><span>${n0(L.ate)}</span></div></div>
-    <button class="rb tema" id="tema" aria-label="${escuro()?'Modo claro':'Modo escuro'}">${escuro()?SUN:MOON}</button></div>
-    <div class="chips"><a class="chip" href="#jogo"><b>${seq}</b><small>${seq===1?'dia seguido':'dias seguidos'}</small></a><a class="chip" href="#corpo"><b>${sh?n3(sh.valor):'-'}</b><small>shape</small></a><a class="chip" href="#jogo"><b>${cq.filter(c=>c.ok).length}/${cq.length}</b><small>troféus</small></a></div>`;
+  const N=BO.nivel(BO.conquistas(st())),prox=BO.NIVEIS[N.i+1];
+  $('hero').innerHTML=`<div class="hero"><a href="#jogo" class="ic" aria-label="Troféus">${CUP(N.i)}<span>${N.i+1}</span></a><div><a href="#home" class="name">Maia</a><div class="cls">Nível ${N.nome} · ${N.todos} de ${N.de} troféus</div>${pb(N.pct)}<div class="bt"><span>${N.fim?'todos os troféus':N.feitos+' de '+N.total+' do '+N.nome}</span><span>${prox?'depois: '+prox:'último nível'}</span></div></div>
+    <button class="rb tema" id="tema" aria-label="${escuro()?'Modo claro':'Modo escuro'}">${escuro()?SUN:MOON}</button></div>`;
+}
+
+/* Atividades do dia (treino com o tipo, alongamento, meditação), na Home e no Hoje */
+function ativDia(dia){
+  const tr=Array.isArray(dia.treinos)?dia.treinos:[];
+  const b=(on,attr,txt,extra)=>`<button ${attr} aria-pressed="${on}"${extra||''}><span class="chk${on?' on':''}"></span>${txt}</button>`;
+  const hab=`<div class="hab3">${b(tr.length>0,'data-tpo',tr.length>1?'Treino ×'+tr.length:'Treino',tpAberto?' class="aberto"':'')}${b(!!dia.along,'data-at="along"','Alongar')}${b(!!dia.medit,'data-at="medit"','Meditar')}</div>`;
+  const tp=tpAberto?`<div class="tp"><small>Qual treino? Dá pra marcar mais de um no dia.</small><div class="tpb">${Object.entries(BO.TIPOS).map(([k,l])=>`<button data-add="${k}">${l}</button>`).join('')}<button data-add="">Outro</button></div>${tr.length?`<div class="tpl">${tr.map((t,i)=>`<button data-rm="${i}" aria-label="Tirar ${esc(BO.nomeTipo(t))}">${esc(BO.nomeTipo(t))} ×</button>`).join('')}</div>`:''}</div>`:'';
+  return hab+tp;
 }
 
 /* ---------- Hoje ---------- */
@@ -267,15 +319,15 @@ function vHoje(){
   const m=meta(),dia=dias[sel]||{},t=BO.totalDia(dia,plano),fech=BO.fechado(dia,plano,m);
   const st1=(cls,l,v,mt)=>`<div class="stat ${cls}${v>mt*1.1?' over':''}"><span>${l}</span>${bar('',pct(v,mt))}<em>${n0(v)}/${n0(mt)}</em></div>`;
   const up=pesos.slice().sort((a,b)=>a.data<b.data?1:-1)[0],kg=up?up.kg:perfil.peso;
-  const feitas=BO.marcadas(dia,plano),faltaR=plano.refeicoes.length-feitas,faltaP=Math.max(0,m.p*.9-t.p),bonus=BO.XP.fechado+BO.XP.proteina;
-  const falta=[faltaR?`falta${faltaR>1?'m':''} ${faltaR} ${faltaR>1?'missões':'missão'}`:'',faltaP?`faltam ${n0(faltaP)} g de proteína`:'',t.kcal>m.kcal*1.1?`passou ${n0(t.kcal-m.kcal*1.1)} kcal do limite`:'',!faltaR&&t.kcal<m.kcal*.9?`faltam ${n0(m.kcal*.9-t.kcal)} kcal`:''].filter(Boolean).join(', ');
-  const boss=fech?`<div class="boss win"><b>CHEFÃO DERROTADO:</b> dia fechado, +${bonus} XP.</div>`:`<div class="boss"><b>CHEFÃO DO DIA:</b> ${falta}. Fecha o dia e leva +${bonus} XP.</div>`;
-  const attr=`<div><h3>ATRIBUTOS DE HOJE<span>${t.kcal<=m.kcal?n0(m.kcal-t.kcal)+' kcal faltando':n0(t.kcal-m.kcal)+' kcal acima'}</span></h3>${st1('hp','Energia',t.kcal,m.kcal)}${st1('str','Proteína',t.p,m.p)}${st1('sta','Carbo',t.c,m.c)}${st1('res','Gordura',t.g,m.g)}${boss}<p class="small">Gasto estimado: ${n0(BO.gasto(kg,perfil))} kcal com ${n1(kg)} kg (fórmula da planilha). O dia fecha com as quatro missões, calorias entre 90% e 110% e proteína a partir de 90%.</p></div>`;
+  const feitas=BO.marcadas(dia,plano),faltaR=plano.refeicoes.length-feitas,faltaP=Math.max(0,m.p*.9-t.p);
+  const falta=[faltaR?`falta${faltaR>1?'m':''} ${faltaR} ${faltaR>1?'refeições':'refeição'}`:'',faltaP?`faltam ${n0(faltaP)} g de proteína`:'',t.kcal>m.kcal*1.1?`passou ${n0(t.kcal-m.kcal*1.1)} kcal do limite`:'',!faltaR&&t.kcal<m.kcal*.9?`faltam ${n0(m.kcal*.9-t.kcal)} kcal`:''].filter(Boolean).join(', ');
+  const boss=fech?`<div class="boss win"><b>CHEFÃO DERROTADO:</b> dia fechado.</div>`:`<div class="boss"><b>CHEFÃO DO DIA:</b> ${falta}.</div>`;
+  const attr=`<div><h3>ATRIBUTOS DE HOJE<span>${t.kcal<=m.kcal?n0(m.kcal-t.kcal)+' kcal faltando':n0(t.kcal-m.kcal)+' kcal acima'}</span></h3>${st1('hp','Energia',t.kcal,m.kcal)}${st1('str','Proteína',t.p,m.p)}${st1('sta','Carbo',t.c,m.c)}${st1('res','Gordura',t.g,m.g)}${boss}<p class="small">Gasto estimado: ${n0(BO.gasto(kg,perfil))} kcal com ${n1(kg)} kg (fórmula da planilha). O dia fecha com as quatro refeições, calorias entre 90% e 110% e proteína a partir de 90%.</p></div>`;
   const qs=plano.refeicoes.map(r=>{
     const e=dia.ref&&dia.ref[r.id]||{},on=!!e.ok,its=e.itens&&e.itens.length?e.itens:r.itens,isOpen=aberta===r.id;
-    return `<div class="q${on?' done':''}"><button class="bx" data-chk="${r.id}" aria-pressed="${on}" aria-label="Marcar ${esc(r.nome)}">${on?CHK:''}</button><button class="qn" data-open="${r.id}" aria-expanded="${isOpen}"><b>${esc(r.hora)} ${esc(r.nome)}</b><small${e.troca?' class="tr"':''}>${e.troca?'trocou por '+esc(e.troca):esc(its.map(i=>i.n).join(', '))} · ${n0(BO.kcal(BO.soma(its)))} kcal</small></button><span class="rw">+${BO.XP.refeicao} XP</span></div>${isOpen?`<div class="qx"><ul>${its.map(i=>`<li><span>${esc(i.n)}</span><span>${n1(i.p)}P ${n1(i.c)}C ${n1(i.g)}G</span></li>`).join('')}</ul></div>`:''}`}).join('');
+    return `<div class="q${on?' done':''}"><button class="bx" data-chk="${r.id}" aria-pressed="${on}" aria-label="Marcar ${esc(r.nome)}">${on?CHK:''}</button><button class="qn" data-open="${r.id}" aria-expanded="${isOpen}"><b>${esc(r.hora)} ${esc(r.nome)}</b><small${e.troca?' class="tr"':''}>${e.troca?'trocou por '+esc(e.troca):esc(its.map(i=>i.n).join(', '))} · ${n0(BO.kcal(BO.soma(its)))} kcal</small></button><span></span></div>${isOpen?`<div class="qx"><ul>${its.map(i=>`<li><span>${esc(i.n)}</span><span>${n1(i.p)}P ${n1(i.c)}C ${n1(i.g)}G</span></li>`).join('')}</ul></div>`:''}`}).join('');
   const ex=dia.extras||[];
-  const quests=`<div><h3>MISSÕES DO DIA<span>${feitas}/${plano.refeicoes.length}</span></h3>${qs}${ex.length?`<h3>FORA DO PLANO<span>${n0(ex.reduce((a,i)=>a+BO.kcal(i),0))} kcal</span></h3><ul class="lst">${ex.map(i=>`<li><span>${esc(i.n)}</span><span>${n0(BO.kcal(i))} kcal</span></li>`).join('')}</ul>`:''}</div>`;
+  const quests=`<div><h3>MISSÕES DO DIA<span>${feitas}/${plano.refeicoes.length}</span></h3>${qs}<h3>ATIVIDADES DO DIA<span>fora do dia fechado</span></h3>${ativDia(dia)}${ex.length?`<h3>FORA DO PLANO<span>${n0(ex.reduce((a,i)=>a+BO.kcal(i),0))} kcal</span></h3><ul class="lst">${ex.map(i=>`<li><span>${esc(i.n)}</span><span>${n0(BO.kcal(i))} kcal</span></li>`).join('')}</ul>`:''}</div>`;
   const diaTxt=BO.entre(sel,hojeISO())===0?'hoje':BO.entre(sel,hojeISO())===1?'ontem':DS[new Date(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8)).getDay()]+' '+dtxt(sel);
   const dbar=`<div class="dia"><button class="rb" id="prev" aria-label="Dia anterior">&lt;</button><span id="diaTxt">${esc(diaTxt)}</span><button class="rb" id="next" aria-label="Próximo dia" ${sel>=hojeISO()?'disabled':''}>&gt;</button></div>`;
   return `${dbar}<div class="grid">${attr}${quests}</div>`;
@@ -316,7 +368,7 @@ function vCorpo(){
   if(ult){
     const cur=BO.corpoEm(meds,ult.data),fc=BO.formas(cur,cur.ombro?'volta':'frente');
     const abs=`M${100-fc.T+7} 90Q${100-fc.T*.45} 101 100 95Q${100+fc.T*.45} 101 ${100+fc.T-7} 90M100 97V150M${100-fc.W*.42} 108H${100+fc.W*.42}M${100-fc.W*.4} 120H${100+fc.W*.4}M${100-fc.W*.38} 132H${100+fc.W*.38}`;
-    fig=`<svg viewBox="0 0 200 345" role="img" aria-label="Boneco com as medidas de ${esc(rot(ult))}"><defs><filter id="ol" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="d"/><feFlood style="flood-color:var(--gold2)"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><style>.pt{fill:var(--pan)}</style><g filter="url(#ol)">${boneco(fc,'pt')}</g><path d="${abs}" fill="none" style="stroke:var(--goldT)" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round" pointer-events="none"/></svg>
+    fig=`<svg viewBox="0 0 200 345" role="img" aria-label="Boneco com as medidas de ${esc(rot(ult))}"><defs><filter id="ol" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="d"/><feFlood style="flood-color:var(--ac2s)"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><style>.pt{fill:var(--pan)}</style><g filter="url(#ol)">${boneco(fc,'pt')}</g><path d="${abs}" fill="none" style="stroke:var(--acT)" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round" pointer-events="none"/></svg>
       <div class="lg">medição de ${esc(rot(ult))}</div>`;
   }
   const gear=`<div class="gear"><div>${slot('Ombro volta / frente','ombro','ombroFrente','tronco')}${slot('Tórax','torax',null,'tronco')}${slot('Cintura','cintura',null,'tronco')}${slot('Abdômen','abdomen',null,'tronco')}${slot('Quadril','quadril',null,'tronco')}</div><div class="fig" id="fig">${fig}</div><div>${slot('Braço dir. / contraído','bracoD','bracoCD','bracoD')}${slot('Braço esq. / contraído','bracoE','bracoCE','bracoE')}${slot('Antebraço dir. / esq.','antD','antE','antD')}${slot('Coxa dir. / esq.','coxaD','coxaE','coxaD')}${slot('Panturrilha dir. / esq.','pantD','pantE','pantD')}</div></div>`;
@@ -340,36 +392,46 @@ function vCorpo(){
 
 /* ---------- Jogo ---------- */
 function vJogo(){
-  const s=st(),x=BO.xp(s),L=BO.level(x.total),cq=BO.conquistas(s),m=meta();
-  const P=[['Refeições marcadas',x.partes.refeicoes],['Dias fechados',x.partes.fechados],['Proteína na meta',x.partes.proteina],['Pesagens',x.partes.pesagens],['Medições completas',x.partes.medicoes],['Troféus',x.partes.conquistas]];
-  const lv=`<div><div class="big">${star(L.n)}<div><div class="name">Level ${L.n}</div><div class="cls">${n0(x.total)} XP · faltam ${n0(L.ate-x.total)} pro ${L.n+1}</div><div class="xp"><i style="width:${L.pct.toFixed(1)}%"></i></div></div></div>
-    <h3>XP GANHO</h3><ul class="lst">${P.map(([l,v])=>`<li><span>${l}</span><span>+${n0(v)}</span></li>`).join('')}</ul><p class="small">Refeição 10, dia fechado 50, proteína na meta 20, pesagem 30, medição completa 100, troféu 100.</p></div>`;
+  const s=st(),cq=BO.conquistas(s),N=BO.nivel(cq),m=meta();
+  const nv=`<div><h3>NÍVEIS<span>${N.todos} de ${N.de} troféus</span></h3>${BO.NIVEIS.map((nome,i)=>{const l=cq.filter(c=>c.nivel===i),f=l.filter(c=>c.ok).length;return `<div class="niv"><span${f?'':' style="opacity:.3"'}>${CUP(i)}</span><div><b>${nome}</b>${i===N.i&&!N.fim?' <small style="color:var(--acT)">· nível atual</small>':''}${pb(f/l.length*100)}</div><em>${f} de ${l.length}</em></div>`}).join('')}<p class="small">Sobe de nível quando ganha todos os troféus do nível.</p></div>`;
   const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+calOff);
   const y=base.getFullYear(),mo=base.getMonth(),first=new Date(y,mo,1).getDay(),nd=new Date(y,mo+1,0).getDate(),h=hojeISO();
   let cells=['D','S','T','Q','Q','S','S'].map(d=>`<span>${d}</span>`).join('');for(let i=0;i<first;i++)cells+='<b class="x"></b>';
   let fech=0;
   for(let d=1;d<=nd;d++){const k=BO.iso(new Date(y,mo,d)),dd=dias[k],f=dd&&BO.fechado(dd,plano,m),p=dd&&BO.marcadas(dd,plano)>0;if(f)fech++;cells+=`<b class="${k>h?'fu':f?'f':p?'p':''}${k===h?' h':''}">${d}</b>`}
-  const cal=`<div><h3>${MS[mo].toUpperCase()} ${y}<span class="calh"><button class="rb" id="cprev" aria-label="Mês anterior">&lt;</button><button class="rb" id="cnext" aria-label="Próximo mês" ${calOff>=0?'disabled':''}>&gt;</button></span></h3><div class="cal">${cells}</div><p class="small">${fech} ${fech===1?'dia fechado':'dias fechados'}. Dourado é dia fechado; escuro, dia com alguma missão feita.</p></div>`;
-  const tro=`<div class="full"><h3>TROFÉUS<span>${cq.filter(c=>c.ok).length}/${cq.length}</span></h3><div class="tro">${cq.map(c=>`<div class="${c.ok?'':'off'}">${CUP(c.ok)}<b>${esc(c.nome)}</b><small>${c.ok?'conquistado':esc(c.prog)}</small></div>`).join('')}</div></div>`;
+  const cal=`<div><h3>${MS[mo].toUpperCase()} ${y}<span class="calh"><button class="rb" id="cprev" aria-label="Mês anterior">&lt;</button><button class="rb" id="cnext" aria-label="Próximo mês" ${calOff>=0?'disabled':''}>&gt;</button></span></h3><div class="cal">${cells}</div><p class="small">${fech} ${fech===1?'dia fechado':'dias fechados'}. Azul é dia fechado; azul-escuro, dia com alguma refeição marcada.</p></div>`;
+  const tro=BO.NIVEIS.map((nome,i)=>{const l=cq.filter(c=>c.nivel===i);return `<div class="full"><h3>${nome.toUpperCase()}<span>${l.filter(c=>c.ok).length} de ${l.length}</span></h3><div class="tro">${l.map(c=>`<div class="${c.ok?'':'off'}">${CUP(i)}<b>${esc(c.nome)}</b><small>${c.ok?'conquistado':esc(c.prog)}</small></div>`).join('')}</div></div>`}).join('');
   const rec=BO.recordes(meds);
   const rc=`<div class="full"><h3>RECORDES<span>o maior; em cintura e abdômen, o menor</span></h3><div class="scroll"><table class="tbl"><thead><tr><th>Medida</th><th>Recorde</th><th>Quando</th></tr></thead><tbody>${BO.MED.filter(([k])=>rec[k]).map(([k,l])=>{const r=String(rec[k].rotulo);return `<tr><td>${esc(l)}</td><td class="n">${n1(rec[k].v)}</td><td>${esc(r.length===10?dtxt(r)+'/'+r.slice(2,4):r)}</td></tr>`}).join('')}</tbody></table></div></div>`;
-  return `<div class="grid">${lv}${cal}${tro}${rc}</div>`;
+  return `<div class="grid">${nv}${cal}${tro}${rc}</div>`;
 }
 
-/* ---------- Home: o resumo de tudo, com a próxima missão ---------- */
+/* ---------- Home: hoje, os últimos 7 dias, as atividades e os troféus do nível ---------- */
+function ring(p,v,t){const c=2*Math.PI*30;return `<div class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" style="stroke:var(--pan)" stroke-width="9"/><circle cx="36" cy="36" r="30" fill="none" style="stroke:var(--ac)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*Math.max(0,Math.min(1,p))).toFixed(1)} ${c.toFixed(1)}"/></svg><div><b>${v}</b><small>${t}</small></div></div>`}
 function vHome(){
   const m=meta(),h=hojeISO(),dia=dias[h]||{},t=BO.totalDia(dia,plano),feitas=BO.marcadas(dia,plano),fech=BO.fechado(dia,plano,m);
-  const prox=plano.refeicoes.find(r=>!(dia.ref&&dia.ref[r.id]&&dia.ref[r.id].ok));
-  const next=prox?`<div class="q"><button class="bx" data-chk="${prox.id}" aria-pressed="false" aria-label="Marcar ${esc(prox.nome)}"></button><a class="qn" href="#hoje"><b>${esc(prox.hora)} ${esc(prox.nome)}</b><small>${esc(prox.itens.map(i=>i.n).join(', '))} · ${n0(BO.kcal(BO.soma(prox.itens)))} kcal</small></a><span class="rw">+${BO.XP.refeicao} XP</span></div>`
-    :`<div class="boss${fech?' win':''}"><b>${fech?'CHEFÃO DERROTADO:':'MISSÕES FEITAS:'}</b> ${fech?'dia fechado.':'as quatro refeições estão marcadas, mas o dia ainda não fechou. Abre o Hoje pra ver o que falta.'}</div>`;
-  const s=st(),x=BO.xp(s),L=BO.level(x.total),seq=BO.sequencia(dias,plano,m,h),cq=BO.conquistas(s),alvo=cq.find(c=>!c.ok);
-  const sh=BO.shapeAtual(meds),SL=sh&&BO.shapeLevel(sh.valor),c40=Math.max(0,...meds.map(BO.bracoC).filter(Boolean)),pr=BO.proximas(meds,pesos,h);
-  const quando=(n,v)=>n===0?v+' hoje':v+' em '+n+(n===1?' dia':' dias');
-  const cHoje=`<a class="hc" href="#hoje"><h3>HOJE<span>${feitas}/${plano.refeicoes.length} missões</span></h3><div class="stat hp"><span>Energia</span>${bar('',pct(t.kcal,m.kcal))}<em>${n0(t.kcal)}/${n0(m.kcal)}</em></div><div class="stat str"><span>Proteína</span>${bar('',pct(t.p,m.p))}<em>${n0(t.p)}/${n0(m.p)}</em></div><p class="small">${fech?'Dia fechado.':'Fecha com as quatro missões, calorias entre 90% e 110% e proteína a partir de 90%.'}</p><span class="go">abrir Hoje</span></a>`;
-  const cCorpo=`<a class="hc" href="#corpo"><h3>CORPO<span>${quando(pr.medir,'medir')}</span></h3><div class="kv"><div><b>${sh?n3(sh.valor):'-'}</b><small>shape${sh?' · level '+SL.n:''}</small></div><div><b>${c40?n1(c40):'-'}</b><small>braço contraído</small></div></div>${bar('gd',sh?pct(sh.valor-1.2,1.618-1.2):0,12)}<p class="small">Road to 1.618 e Road to 40. ${quando(pr.pesar,'Pesar')}.</p><span class="go">abrir Corpo</span></a>`;
-  const cJogo=`<a class="hc" href="#jogo"><h3>JOGO<span>level ${L.n}</span></h3><div class="kv"><div><b>${seq}</b><small>${seq===1?'dia seguido':'dias seguidos'}</small></div><div><b>${n0(L.ate-x.total)}</b><small>XP pro level ${L.n+1}</small></div></div><p class="small">${alvo?'Próximo troféu: '+esc(alvo.nome)+' ('+esc(alvo.prog)+').':'Todos os troféus conquistados.'}</p><span class="go">abrir Jogo</span></a>`;
-  const como=`<details class="ref full"><summary>COMO O APP FUNCIONA</summary><ul class="como"><li><b>Hoje</b>: as quatro refeições do plano são as missões do dia. Marca quando comer, ou toca no nome pra ver os itens. Comeu outra coisa: me conta e eu ajusto. As barras mostram calorias e macros do dia.</li><li><b>Corpo</b>: o boneco muda de forma com as tuas medidas. A missão principal é o shape (volta do ombro ÷ cintura) chegar em 1,618; a outra é o braço contraído chegar em 40.</li><li><b>Jogo</b>: tudo que tu faz vira XP e sobe o level. O calendário mostra os dias fechados e os troféus mostram o que falta conquistar.</li><li><b>Comigo</b>: me fala "comi X", "pesei Y" ou manda as medidas, e eu lanço aqui.</li></ul></details>`;
-  return `<h3>PRÓXIMA MISSÃO<span>hoje</span></h3>${next}<div class="hgrid">${cHoje}${cCorpo}${cJogo}</div>${como}`;
+  const dt=new Date(),cab=`${DS[dt.getDay()].toUpperCase()}, ${dt.getDate()} DE ${MS[dt.getMonth()].slice(0,3).toUpperCase()}`;
+  const fk=m.kcal-t.kcal,fp=m.p-t.p;
+  const rings=`<div class="rings">${ring(m.kcal?t.kcal/m.kcal:0,fk>=0?n0(fk):'+'+n0(-fk),fk>=0?'kcal ainda pro dia':'kcal acima da meta')}${ring(m.p?t.p/m.p:0,fp>0?n0(fp)+' g':'feito',fp>0?'proteína ainda pro dia':'proteína do dia batida')}</div>`;
+  const ref4=`<div class="ref4">${plano.refeicoes.map(r=>{const e=dia.ref&&dia.ref[r.id]||{},on=!!e.ok,its=e.itens&&e.itens.length?e.itens:r.itens;return `<button class="${on?'done':''}" data-chk="${r.id}" aria-pressed="${on}" aria-label="Marcar ${esc(r.nome)}"><span class="chk${on?' on':''}"></span><span class="t">${esc(r.hora)}</span><span class="n">${esc(r.nome)}</span><span class="k">${n0(BO.kcal(BO.soma(its)))} kcal</span></button>`}).join('')}</div>`;
+  const cHoje=`<div class="card hj"><h3>HOJE · ${cab}<span>${fech?'dia fechado':feitas+' de '+plano.refeicoes.length+' refeições'}</span></h3>${rings}${ref4}${ativDia(dia)}</div>`;
+  /* últimos 7 dias: o quadrado é a dieta; os pontinhos, treino, alongamento e meditação */
+  const datas=Object.keys(dias),fz=d=>!!dias[d]&&BO.fechado(dias[d],plano,m);
+  let tr7=0;
+  const sem=[6,5,4,3,2,1,0].map(i=>{const k=BO.soma1(h,-i),dd=dias[k]||{},f=fz(k),p=BO.marcadas(dd,plano)>0,tr=(dd.treinos||[]).length;tr7+=tr;
+    return `<div><span>${'DSTQQSS'[new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8)).getDay()]}</span><b class="${f?'f':p?'p':''}${i===0?' h':''}">${+k.slice(8)}</b><div class="d3"><i class="${tr?'on':''}"></i><i class="${dd.along?'on':''}"></i><i class="${dd.medit?'on':''}"></i></div></div>`}).join('');
+  const seq=BO.sequencia(dias,plano,m,h),rec=BO.maiorSeq(datas,fz);
+  const c7=`<div class="card"><h3>ÚLTIMOS 7 DIAS</h3><div class="sem">${sem}</div><div class="leg"><span><i style="background:var(--ac)"></i>dieta fechada: as 4 refeições, calorias e proteína na meta</span><span><i style="background:var(--acDim);box-shadow:inset 0 0 0 1.5px var(--ac)"></i>marcou parte da dieta</span><span>Pontinhos, na ordem: treino, alongamento, meditação</span></div><div class="linha"><span><b>${seq}</b> ${seq===1?'dia seguido':'dias seguidos'}</span><span>recorde <b>${rec}</b></span><span><b>${tr7}</b> ${tr7===1?'treino':'treinos'} em 7 dias</span></div></div>`;
+  /* atividades: total de cada uma e a barra até o próximo troféu */
+  const at=BO.atividades(dias),M=BO.MARCOS;
+  const tipos=Object.entries(at.tipos).sort((a,b)=>b[1]-a[1]).map(([k,v])=>BO.nomeTipo(k).toLowerCase()+' '+v).join(' · ');
+  const linhaAt=(nome,sub,v)=>{const nx=M.find(x=>x>v),pv=[...M].reverse().find(x=>x<=v);
+    return `<div><span class="nm">${nome}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="qt">${v}</span>${pb(nx?v/nx*100:100)}<div class="mk"><span>${pv?'troféu dos '+pv+' já saiu':'primeiro troféu nos 5'}</span><span>${nx?'próximo: '+nx:'todos os troféus'}</span></div></div>`};
+  const cAt=`<div class="card"><h3>ATIVIDADES<span>desde o começo</span></h3><div class="atv">${linhaAt('Treinos',tipos,at.treinos)}${linhaAt('Alongamentos','',at.along)}${linhaAt('Meditações','',at.medit)}</div></div>`;
+  const N=BO.nivel(BO.conquistas(st()));
+  const cTr=`<div class="card"><h3>TROFÉUS DO NÍVEL ${N.nome.toUpperCase()}<span>${N.feitos} de ${N.total}</span></h3><div class="trs">${N.trofeus.map(c=>`<div class="${c.ok?'on':'off'}">${CUP(N.i)}<span>${esc(c.nome)}</span>${c.ok?'':c.prog?`<em>${esc(c.prog)}</em>`:''}</div>`).join('')}</div></div>`;
+  const como=`<details class="ref"><summary>COMO O APP FUNCIONA</summary><ul class="como"><li><b>Hoje</b>: as quatro refeições do plano. Marca quando comer, ou toca no nome pra ver os itens. Comeu outra coisa: me conta e eu ajusto. O dia fecha com as quatro refeições, calorias entre 90% e 110% da meta e proteína a partir de 90%.</li><li><b>Atividades</b>: treino (com o tipo), alongamento e meditação têm o seu check. Não entram no dia fechado, então dia de descanso não quebra a sequência. Cada 5, 10, 25, 50 e 100 vira troféu.</li><li><b>Corpo</b>: o boneco muda de forma com as tuas medidas. A missão principal é o shape (volta do ombro ÷ cintura) chegar em 1,618; a outra é o braço contraído chegar em 40.</li><li><b>Troféus</b>: 35, em cinco níveis (Começo, Ritmo, Disciplina, Elite, Lenda). O nível sobe quando tu ganha todos os troféus dele. O Jogo mostra o calendário, todos os troféus e os recordes.</li><li><b>Comigo</b>: me fala "comi X", "pesei Y", "treinei", "alonguei", "meditei" ou manda as medidas, e eu lanço aqui.</li></ul></details>`;
+  return `<div class="hcols"><div>${cHoje}${c7}</div><div>${cAt}${cTr}</div></div>${como}`;
 }
 
 function render(){
@@ -393,13 +455,21 @@ async function salvaDia(fn){
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-chk]');
   if(c){const id=c.dataset.chk;salvaDia(d=>{const r=d.ref[id]||{};r.ok=!r.ok;if(!r.ok){delete r.itens;delete r.troca}d.ref[id]=r});return}
+  const tp=e.target.closest('[data-tpo]');
+  if(tp){tpAberto=!tpAberto;render();return}
+  const at=e.target.closest('[data-at]');
+  if(at){const k=at.dataset.at;salvaDia(d=>{d[k]=!d[k]});return}
+  const ad=e.target.closest('[data-add]');
+  if(ad){let t=ad.dataset.add;if(!t){t=(prompt('Qual treino?')||'').trim().toLowerCase();if(!t)return}salvaDia(d=>{d.treinos=(d.treinos||[]).concat(t)});return}
+  const rm=e.target.closest('[data-rm]');
+  if(rm){const i=+rm.dataset.rm;salvaDia(d=>{d.treinos=(d.treinos||[]).filter((_,j)=>j!==i)});return}
   const o=e.target.closest('[data-open]');
   if(o){aberta=aberta===o.dataset.open?null:o.dataset.open;render();return}
   const g=e.target.closest('[data-g]');
   if(g&&g.dataset.g){parte=g.dataset.g;render();return}
   if(e.target.closest('#tema')){const t=escuro()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem(TK,t)}catch(err){}render();return}
-  if(e.target.closest('#prev')){sel=BO.soma1(sel,-1);aberta=null;render();return}
-  if(e.target.closest('#next')){if(sel<hojeISO()){sel=BO.soma1(sel,1);aberta=null;render()}return}
+  if(e.target.closest('#prev')){sel=BO.soma1(sel,-1);aberta=null;tpAberto=false;render();return}
+  if(e.target.closest('#next')){if(sel<hojeISO()){sel=BO.soma1(sel,1);aberta=null;tpAberto=false;render()}return}
   if(e.target.closest('#cprev')){calOff--;render();return}
   if(e.target.closest('#cnext')){calOff=Math.min(0,calOff+1);render()}
 });
@@ -411,7 +481,7 @@ document.addEventListener('submit',async e=>{
   if(exemplo||!db)return;
   try{await db.doc('pesos/'+h).set({data:h,kg})}catch(err){erroTxt='Não salvou o peso ('+(err&&err.code||'erro')+').';hero()}
 });
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{tpAberto=false;render();scrollTo(0,0)});
 /* Ao abrir, sempre a Home, mesmo que o link venha com a aba de antes */
 if(location.hash&&location.hash!=='#home')location.hash='home';
 

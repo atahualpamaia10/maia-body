@@ -112,8 +112,25 @@
   /* Gasto calórico como na planilha: Harris-Benedict com fator de atividade */
   const gasto = (kg, perfil) => (66.5 + 13.75 * kg + 5 * perfil.altura - 6.8 * perfil.idade) * perfil.fa;
 
-  /* Jogo */
-  const XP = { refeicao: 10, fechado: 50, proteina: 20, pesagem: 30, medicao: 100, conquista: 100 };
+  /* Atividades do dia: treinos (lista de tipos), alongamento e meditação. Não entram no dia fechado. */
+  const TIPOS = { casa: 'Em casa', academia: 'Academia', futebol: 'Futebol' };
+  const nomeTipo = t => TIPOS[t] || t;
+  function atividades(dias) {
+    const out = { treinos: 0, tipos: {}, along: 0, medit: 0 };
+    Object.values(dias).forEach(d => {
+      (d && Array.isArray(d.treinos) ? d.treinos : []).forEach(t => { out.treinos++; out.tipos[t] = (out.tipos[t] || 0) + 1; });
+      if (d && d.along) out.along++;
+      if (d && d.medit) out.medit++;
+    });
+    return out;
+  }
+
+  /* Troféus em cinco níveis. Sobe de nível ao ganhar todos os troféus do nível. */
+  const NIVEIS = ['Começo', 'Ritmo', 'Disciplina', 'Elite', 'Lenda'];
+  const MARCOS = [5, 10, 25, 50, 100];
+  /* +1 cm (ou −1 cm) desde a primeira medição completa; vale o lado que mudar primeiro */
+  const CM = [['ombro', 'ombro', ['ombro'], 1], ['torax', 'tórax', ['torax'], 1], ['braco', 'braço', ['bracoD', 'bracoE'], 1], ['ant', 'antebraço', ['antD', 'antE'], 1],
+    ['coxa', 'coxa', ['coxaD', 'coxaE'], 1], ['pant', 'panturrilha', ['pantD', 'pantE'], 1], ['cintura', 'cintura', ['cintura'], -1], ['abdomen', 'abdômen', ['abdomen'], -1]];
 
   function conquistas(st) {
     const { dias, plano, meta, meds, pesos } = st;
@@ -121,62 +138,63 @@
     const fech = d => fechado(dias[d], plano, meta);
     const best = maiorSeq(datas, fech);
     const protBest = maiorSeq(datas, d => protOk(totalDia(dias[d], plano), meta));
-    const mc = ordena(meds).filter(completa);
-    const base = mc[0];
-    const ult = ordena(meds);
+    const o = ordena(meds), mc = o.filter(completa), base = mc[0];
     const ps = pesos.map(p => p.data).sort();
     let semanas = 0, bestSem = 0;
     ps.forEach((d, i) => { semanas = i && entre(ps[i - 1], d) <= 8 ? semanas + 1 : 1; bestSem = Math.max(bestSem, semanas); });
-    const bracoMax = Math.max(0, ...mc.map(m => Math.max(m.v.bracoD, m.v.bracoE)));
-    const bracoBase = base ? Math.max(base.v.bracoD, base.v.bracoE) : null;
-    const ombroF = Math.max(0, ...ult.map(m => (m.v && m.v.ombroFrente) || 0));
-    const shapes = ordena(meds).map(shapeDe).filter(Boolean);
+    const ombroF = Math.max(0, ...o.map(m => (m.v && m.v.ombroFrente) || 0));
+    const shapes = o.map(shapeDe).filter(Boolean);
     const shapeRec = shapes.length >= 2 && shapes[shapes.length - 1] > Math.max(...shapes.slice(0, -1));
     const cints = mc.map(m => m.v.cintura);
     let estavel = false;
     for (let i = 2; i < cints.length; i++) if (cints[i - 1] <= cints[i - 2] + 0.5 && cints[i] <= cints[i - 1] + 0.5) estavel = true;
     const c40 = Math.max(0, ...meds.map(bracoC).filter(Boolean));
     const sh = shapeAtual(meds);
+    const at = atividades(dias);
     const f1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+    const seq = (n, nv) => ({ id: 'seq' + n, nivel: nv, nome: n + ' dias seguidos', ok: best >= n, prog: `${Math.min(best, n)} de ${n}` });
+    const ativ = (nv) => {
+      const n = MARCOS[nv];
+      return [['treino', 'treinos', at.treinos], ['along', 'alongamentos', at.along], ['medit', 'meditações', at.medit]]
+        .map(([k, nome, v]) => ({ id: k + n, nivel: nv, nome: n + ' ' + nome, ok: v >= n, prog: `${Math.min(v, n)} de ${n}` }));
+    };
+    const cm = CM.map(([id, nome, ks, dir]) => {
+      let mud = 0;
+      if (base) ks.forEach(k => {
+        if (typeof base.v[k] !== 'number') return;
+        o.filter(m => m.data > base.data && m.v && typeof m.v[k] === 'number').forEach(m => { mud = Math.max(mud, dir * (m.v[k] - base.v[k])); });
+      });
+      return { id: 'cm' + id, nivel: 3, nome: (dir > 0 ? '+1 cm de ' : '−1 cm de ') + nome, ok: mud >= 1, prog: base ? `${f1(mud)} de 1 cm` : 'depois da primeira medição' };
+    });
     return [
-      { id: 'dia1', nome: 'Primeiro dia fechado', ok: best >= 1, prog: best >= 1 ? '' : 'feche um dia' },
-      { id: 'med1', nome: 'Primeira medição completa', ok: mc.length >= 1, prog: mc.length ? '' : 'medir tudo, dos dois lados' },
-      { id: 'seq7', nome: '7 dias seguidos', ok: best >= 7, prog: `${Math.min(best, 7)} de 7` },
-      { id: 'prot7', nome: 'Semana de proteína', ok: protBest >= 7, prog: `${Math.min(protBest, 7)} de 7 dias` },
-      { id: 'peso4', nome: 'Mês de pesagens', ok: bestSem >= 4, prog: `${Math.min(bestSem, 4)} de 4 semanas` },
-      { id: 'seq30', nome: '30 dias seguidos', ok: best >= 30, prog: `${Math.min(best, 30)} de 30` },
-      { id: 'braco1', nome: '+1 cm de braço', ok: bracoBase != null && bracoMax >= bracoBase + 1, prog: bracoBase != null ? `${f1(Math.max(0, bracoMax - bracoBase))} de 1 cm` : 'depois da primeira medição' },
-      { id: 'ombro66', nome: 'Ombro passou de 66', ok: ombroF > 66, prog: `${f1(ombroF)} pela frente` },
-      { id: 'shape', nome: 'Shape recorde', ok: shapeRec, prog: 'shape acima de todas as medições anteriores' },
-      { id: 'cint3', nome: 'Cintura estável por 3 medições', ok: estavel, prog: `${Math.min(cints.length, 3)} de 3 medições` },
-      { id: 'seq100', nome: '100 dias seguidos', ok: best >= 100, prog: `${Math.min(best, 100)} de 100` },
-      { id: 'road40', nome: 'Road to 40', ok: c40 >= 40, prog: c40 ? `${f1(c40)} de 40 cm contraído` : 'medir contraído' },
-      { id: 'adonis', nome: 'Road to 1.618', ok: !!sh && sh.valor >= 1.618, prog: sh ? `${sh.valor.toFixed(3).replace('.', ',')} de 1,618` : 'medir ombro e cintura' }
+      { id: 'dia1', nivel: 0, nome: 'Primeiro dia fechado', ok: best >= 1, prog: best >= 1 ? '' : 'feche um dia' },
+      { id: 'med1', nivel: 0, nome: 'Primeira medição completa', ok: mc.length >= 1, prog: mc.length ? '' : 'medir tudo, dos dois lados' },
+      ...ativ(0),
+      seq(7, 1),
+      { id: 'prot7', nivel: 1, nome: 'Semana de proteína', ok: protBest >= 7, prog: `${Math.min(protBest, 7)} de 7 dias` },
+      { id: 'peso4', nivel: 1, nome: 'Mês de pesagens', ok: bestSem >= 4, prog: `${Math.min(bestSem, 4)} de 4 semanas` },
+      ...ativ(1),
+      seq(30, 2),
+      { id: 'cint3', nivel: 2, nome: 'Cintura estável por 3 medições', ok: estavel, prog: `${Math.min(cints.length, 3)} de 3 medições` },
+      { id: 'shape', nivel: 2, nome: 'Shape recorde', ok: shapeRec, prog: 'shape acima das medições anteriores' },
+      ...ativ(2),
+      ...cm,
+      { id: 'ombro66', nivel: 3, nome: 'Ombro passou de 66', ok: ombroF > 66, prog: `${f1(ombroF)} pela frente` },
+      ...ativ(3),
+      seq(100, 4),
+      { id: 'road40', nivel: 4, nome: 'Road to 40', ok: c40 >= 40, prog: c40 ? `${f1(c40)} de 40 cm contraído` : 'medir contraído' },
+      { id: 'adonis', nivel: 4, nome: 'Road to 1.618', ok: !!sh && sh.valor >= 1.618, prog: sh ? `${sh.valor.toFixed(3).replace('.', ',')} de 1,618` : 'medir ombro e cintura' },
+      ...ativ(4)
     ];
   }
 
-  function xp(st) {
-    const { dias, plano, meta, meds, pesos } = st;
-    const partes = { refeicoes: 0, fechados: 0, proteina: 0, pesagens: 0, medicoes: 0, conquistas: 0 };
-    Object.keys(dias).forEach(d => {
-      const dia = dias[d];
-      partes.refeicoes += marcadas(dia, plano) * XP.refeicao;
-      if (fechado(dia, plano, meta)) partes.fechados += XP.fechado;
-      if (marcadas(dia, plano) && protOk(totalDia(dia, plano), meta)) partes.proteina += XP.proteina;
-    });
-    partes.pesagens = pesos.length * XP.pesagem;
-    partes.medicoes = meds.filter(completa).length * XP.medicao;
-    partes.conquistas = conquistas(st).filter(c => c.ok).length * XP.conquista;
-    const total = Object.values(partes).reduce((a, b) => a + b, 0);
-    return { total, partes };
-  }
-
-  /* Level n começa em 125·n·(n−1) XP: 0, 250, 750, 1.500, 2.500... */
-  function level(total) {
-    let n = 1;
-    while (125 * (n + 1) * n <= total) n++;
-    const de = 125 * n * (n - 1), ate = 125 * (n + 1) * n;
-    return { n, de, ate, pct: (total - de) / (ate - de) * 100 };
+  /* Nível atual: o primeiro com troféu faltando (todos completos: fica no último) */
+  function nivel(cq) {
+    const por = NIVEIS.map((_, i) => cq.filter(c => c.nivel === i));
+    let i = por.findIndex(l => l.some(c => !c.ok));
+    const fim = i < 0; if (fim) i = NIVEIS.length - 1;
+    const l = por[i], feitos = l.filter(c => c.ok).length;
+    return { i, nome: NIVEIS[i], feitos, total: l.length, trofeus: l, todos: cq.filter(c => c.ok).length, de: cq.length, fim, pct: feitos / l.length * 100 };
   }
 
   /* Boneco: largura de cada parte cresce com a medida, com o exagero calibrado pra 1 cm aparecer */
@@ -207,6 +225,6 @@
     };
   }
 
-  const api = { kcal, soma, iso, soma1, entre, itensDaRefeicao, totalDia, marcadas, fechado, sequencia, maiorSeq, MED, COMPLETA, ordena, completa, shapeDe, shapeAtual, shapeLevel, bracoC, alertaCintura, recordes, proximas, gasto, XP, conquistas, xp, level, corpoEm, formas, REF };
+  const api = { kcal, soma, iso, soma1, entre, itensDaRefeicao, totalDia, marcadas, fechado, sequencia, maiorSeq, MED, COMPLETA, ordena, completa, shapeDe, shapeAtual, shapeLevel, bracoC, alertaCintura, recordes, proximas, gasto, TIPOS, nomeTipo, atividades, NIVEIS, MARCOS, conquistas, nivel, corpoEm, formas, REF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BO = api;
 })(this);
