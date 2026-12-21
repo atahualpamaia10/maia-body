@@ -82,7 +82,6 @@ h3 span{font-weight:400;color:var(--faint);text-align:right}
 details.ref{margin-top:22px;background:var(--pan);border:2px solid var(--line);padding:12px}
 details.ref summary{cursor:pointer;font:700 12.5px Oxanium,sans-serif;color:var(--mute);letter-spacing:.06em;list-style:none;display:flex;justify-content:space-between}
 details.ref summary::after{content:"+"}details.ref[open] summary::after{content:"-"}
-details.ref .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 24px;margin-top:12px}
 .scroll{overflow-x:auto}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .tbl th{font:600 12px Oxanium,sans-serif;color:var(--mute);text-align:right;padding:0 6px 7px;border-bottom:2px solid var(--line);white-space:nowrap}
@@ -166,7 +165,7 @@ nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:re
 nav.tabs a{display:grid;justify-items:center;gap:3px;padding:7px 0;text-decoration:none;color:var(--tab);font:600 12.5px Oxanium,sans-serif}
 nav.tabs a svg{width:22px;height:22px}
 nav.tabs a.on{color:var(--goldT);background:var(--pan)}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}details.ref .two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.gear{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 6px}.gear>.fig{grid-column:1/-1;order:-1;width:min(100%,250px);margin:0 auto 10px}.slot{padding:5px 6px}.slot small{font-size:10px}.slot b{font-size:12px}.slot em{display:block;margin:0}.chip b{font-size:17px}h3 span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -221,7 +220,7 @@ const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 
 /* Estado */
 let db=null,ok=false,exemplo=false;
-let perfil=null,plano=null,alimentos=[],trocas=[],dias={},meds=[],pesos=[];
+let perfil=null,plano=null,dias={},meds=[],pesos=[];
 let sel=hojeISO(),aberta=null,parte='bracoD',calOff=0,erroTxt='';
 
 /* Dados de exemplo: só com ?exemplo no endereço (pra conferir a tela), nunca são salvos */
@@ -233,12 +232,10 @@ function carregaExemplo(){
     {id:'r12',hora:'12h',nome:'Almoço',itens:[{n:'200 g de carne ou frango',p:60,c:0,g:10},{n:'300 g de arroz ou massa',p:0,c:80,g:0}]},
     {id:'r15',hora:'15h',nome:'Lanche',itens:[{n:'40 g de whey',p:32,c:0,g:0},{n:'6 fatias de pão com 20 g de manteiga',p:12,c:75,g:15}]},
     {id:'r20',hora:'20h',nome:'Jantar',itens:[{n:'200 g de carne ou frango',p:60,c:0,g:10},{n:'300 g de arroz ou massa',p:0,c:80,g:0}]}]};
-  trocas=[{id:'t1',nome:'Arroz e lentilha',itens:[{n:'400 g de arroz',p:8,c:96,g:1},{n:'300 g de lentilha',p:24,c:60,g:1},{n:'10 g de azeite',p:0,c:0,g:8.5}]},{id:'t2',nome:'Iogurte e Nesfit',itens:[{n:'250 ml de iogurte whey',p:15,c:12,g:2.5},{n:'1 Nesfit',p:13,c:85,g:21}]}];
-  alimentos=[{id:'a1',porcao:'100 g',nome:'Arroz branco cozido',p:2,c:24,g:.25},{id:'a2',porcao:'1',nome:'Ovo',p:6,c:0,g:5},{id:'a3',porcao:'40 g',nome:'Whey',p:32,c:4,g:2.5}];
   const h=hojeISO(),cheio={ref:{r09:{ok:true},r12:{ok:true},r15:{ok:true},r20:{ok:true}}};
   dias={};for(let i=1;i<=9;i++)if(i!==6)dias[BO.soma1(h,-i)]=cheio;
   dias[BO.soma1(h,-6)]={ref:{r09:{ok:true},r12:{ok:true}}};
-  dias[h]={ref:{r09:{ok:true},r12:{ok:true,itens:trocas[0].itens,troca:'Arroz e lentilha'}},extras:[{n:'1 banana',p:0,c:23,g:0}]};
+  dias[h]={ref:{r09:{ok:true},r12:{ok:true,itens:[{n:'400 g de arroz',p:8,c:96,g:1},{n:'300 g de lentilha',p:24,c:60,g:1},{n:'10 g de azeite',p:0,c:0,g:8.5}],troca:'Arroz e lentilha'}},extras:[{n:'1 banana',p:0,c:23,g:0}]};
   meds=[{id:'m24',data:'2024-01-01',rotulo:'2024',aprox:true,v:{ombroFrente:59.5,torax:102,cintura:78,abdomen:83.5,quadril:100,bracoD:30,bracoE:30,antD:25,antE:25,coxaD:62,coxaE:59,pantD:38,pantE:38}},
     {id:'m25',data:'2025-01-01',rotulo:'2025',aprox:true,v:{ombroFrente:66,torax:106,quadril:107,bracoD:33.5,bracoE:33.5,antD:28,antE:28,coxaD:65,coxaE:65,pantD:40,pantE:40}},
     {id:'mx',data:BO.soma1(h,-3),v:{ombro:121,ombroFrente:66.5,torax:105,cintura:86,abdomen:88,quadril:106,bracoD:34,bracoE:33.5,bracoCD:37.5,bracoCE:37,antD:28.5,antE:28,coxaD:65.5,coxaE:65,pantD:40,pantE:39.5}}];
@@ -279,11 +276,9 @@ function vHoje(){
     return `<div class="q${on?' done':''}"><button class="bx" data-chk="${r.id}" aria-pressed="${on}" aria-label="Marcar ${esc(r.nome)}">${on?CHK:''}</button><button class="qn" data-open="${r.id}" aria-expanded="${isOpen}"><b>${esc(r.hora)} ${esc(r.nome)}</b><small${e.troca?' class="tr"':''}>${e.troca?'trocou por '+esc(e.troca):esc(its.map(i=>i.n).join(', '))} · ${n0(BO.kcal(BO.soma(its)))} kcal</small></button><span class="rw">+${BO.XP.refeicao} XP</span></div>${isOpen?`<div class="qx"><ul>${its.map(i=>`<li><span>${esc(i.n)}</span><span>${n1(i.p)}P ${n1(i.c)}C ${n1(i.g)}G</span></li>`).join('')}</ul></div>`:''}`}).join('');
   const ex=dia.extras||[];
   const quests=`<div><h3>MISSÕES DO DIA<span>${feitas}/${plano.refeicoes.length}</span></h3>${qs}${ex.length?`<h3>FORA DO PLANO<span>${n0(ex.reduce((a,i)=>a+BO.kcal(i),0))} kcal</span></h3><ul class="lst">${ex.map(i=>`<li><span>${esc(i.n)}</span><span>${n0(BO.kcal(i))} kcal</span></li>`).join('')}</ul>`:''}</div>`;
-  const ord=alimentos.slice().sort((a,b)=>(a.ordem||0)-(b.ordem||0));
-  const ref=`<details class="ref full"><summary>ALIMENTOS E TROCAS</summary><div class="two"><div class="scroll"><table class="tbl"><thead><tr><th>Alimento</th><th>Porção</th><th>P</th><th>C</th><th>G</th></tr></thead><tbody>${ord.map(a=>`<tr><td>${esc(a.nome)}</td><td>${esc(a.porcao)}</td><td>${n1(a.p)}</td><td>${n1(a.c)}</td><td>${n1(a.g)}</td></tr>`).join('')}</tbody></table></div><div class="scroll"><table class="tbl"><thead><tr><th>Troca</th><th>P / C / G</th><th>kcal</th></tr></thead><tbody>${trocas.map(tr=>{const s=BO.soma(tr.itens);return `<tr><td>${esc(tr.nome)}<small>${esc(tr.itens.map(i=>i.n).join(', '))}</small></td><td>${n1(s.p)} / ${n1(s.c)} / ${n1(s.g)}</td><td>${n1(BO.kcal(s))}</td></tr>`}).join('')}</tbody></table></div></div></details>`;
   const diaTxt=BO.entre(sel,hojeISO())===0?'hoje':BO.entre(sel,hojeISO())===1?'ontem':DS[new Date(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8)).getDay()]+' '+dtxt(sel);
   const dbar=`<div class="dia"><button class="rb" id="prev" aria-label="Dia anterior">&lt;</button><span id="diaTxt">${esc(diaTxt)}</span><button class="rb" id="next" aria-label="Próximo dia" ${sel>=hojeISO()?'disabled':''}>&gt;</button></div>`;
-  return `${dbar}<div class="grid">${attr}${quests}${ref}</div>`;
+  return `${dbar}<div class="grid">${attr}${quests}</div>`;
 }
 
 /* ---------- Corpo: o boneco, com as proporções da foto ---------- */
@@ -444,8 +439,6 @@ function pedeLogin(){
   const lista=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
   db.doc('config/perfil').onSnapshot(s=>{clearTimeout(timer);ok=true;perfil=s.exists?s.data():null;render()},fail);
   db.doc('plano/padrao').onSnapshot(s=>{plano=s.exists?s.data():null;render()},fail);
-  db.collection('alimentos').onSnapshot(s=>{alimentos=lista(s);render()},fail);
-  db.collection('trocas').onSnapshot(s=>{trocas=lista(s).sort((a,b)=>(a.ordem||0)-(b.ordem||0));render()},fail);
   db.collection('dias').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());dias=o;render()},fail);
   db.collection('medidas').onSnapshot(s=>{meds=lista(s);render()},fail);
   db.collection('pesos').onSnapshot(s=>{pesos=lista(s);render()},fail);
