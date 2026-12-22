@@ -216,12 +216,12 @@
   function formas(v, modo) {
     const ombroF = modo === 'frente' ? fator(v.ombroFrente, REF.ombroFrente, 2) : fator(v.ombro, REF.ombro, 2);
     return {
-      /* larguras-base tiradas da foto dele, em cabeças: ombro 1,8, peito 1,5, cintura 1,3, braço 0,4, coxa 0,65 */
+      /* tronco: larguras-base tiradas da foto dele. Braço, antebraço, coxa e panturrilha: a largura é a volta medida dividida por pi, na escala do desenho (cabeça de 23 cm) */
       S: 40 * ombroF, T: 33 * fator(v.torax, REF.torax, 2), W: 28 * fator(v.cintura, REF.cintura, 2), H: 32 * fator(v.quadril, REF.quadril, 2),
-      bD: 17 * fator(v.bracoD, REF.braco), bE: 17 * fator(v.bracoE, REF.braco),
-      aD: 14 * fator(v.antD, REF.ant), aE: 14 * fator(v.antE, REF.ant),
-      cD: 30 * fator(v.coxaD, REF.coxa), cE: 30 * fator(v.coxaE, REF.coxa),
-      pD: 19 * fator(v.pantD, REF.pant), pE: 19 * fator(v.pantE, REF.pant)
+      bD: 18.3 * fator(v.bracoD, REF.braco), bE: 18.3 * fator(v.bracoE, REF.braco),
+      aD: 15.3 * fator(v.antD, REF.ant), aE: 15.3 * fator(v.antE, REF.ant),
+      cD: 35 * fator(v.coxaD, REF.coxa), cE: 35 * fator(v.coxaE, REF.coxa),
+      pD: 21.9 * fator(v.pantD, REF.pant), pE: 21.9 * fator(v.pantE, REF.pant)
     };
   }
 

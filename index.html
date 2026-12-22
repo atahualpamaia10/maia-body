@@ -358,8 +358,8 @@ function boneco(f,c){
   /* lado direito dele fica à esquerda de quem olha */
   const lado=(sg,b,a,cx,p,sf)=>{
     const x=v=>100+sg*v;
-    P.push(['coxa'+sf,cap(x(15),174,cx/2,x(14),240,cx*.27)]);
-    P.push(['pant'+sf,cap(x(14),244,cx*.27,x(14.5),266,p/2)+cap(x(14.5),266,p/2,x(13),326,p*.25)+`M${x(13)} 322Q${x(26)} 330 ${x(25)} 340L${x(7)} 340Q${x(6)} 328 ${x(13)} 322Z`]);
+    P.push(['coxa'+sf,cap(x(16),174,cx/2,x(15),240,cx*.3)]);
+    P.push(['pant'+sf,cap(x(15),244,cx*.3,x(15.5),266,p/2)+cap(x(15.5),266,p/2,x(13),326,p*.25)+`M${x(13)} 322Q${x(26)} 330 ${x(25)} 340L${x(7)} 340Q${x(6)} 328 ${x(13)} 322Z`]);
     /* braços abertos uns 13 graus a partir do ombro, pra aparecer o V do tronco */
     const ab=` transform="rotate(${-sg*13} ${x(S-6)} 76)"`;
     P.push(['braco'+sf,cap(x(S-6),76,b/2,x(S+1),132,b*.36),ab]);
