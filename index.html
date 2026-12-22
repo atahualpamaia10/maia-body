@@ -529,7 +529,7 @@ function seriesTxt(ss){
 function seloTxt(p){
   if(p.tipo==='sobe')return ['sobe',p.de>0?'sobe pra '+n1(p.kg)+' kg':'põe carga'];
   if(p.tipo==='parado')return ['parado','parado há 3 treinos'];
-  return ['',`busca ${p.hi} com ${p.kg>0?n1(p.kg)+' kg':'o corpo'}`];
+  return ['',`${p.kg>0?n1(p.kg)+' kg':'corpo'} · busca ${p.hi} em todas`];
 }
 /* gráfico de força de um exercício: o melhor da sessão em cada treino */
 function grafEx(ses){
@@ -576,7 +576,7 @@ function vTreino(){
     const cg=Math.max(...ses.map(BO.cargaDe)),fm=Math.max(...ses.map(BO.melhor));
     const musc=Object.entries(e.musc||{}).sort((a,b)=>b[1]-a[1]).map(([k,w])=>(BO.MUSC.find(m=>m[0]===k)||[k,k])[1].toLowerCase()+(w<1?' (meia)':'')).join(', ');
     return `<button class="ex" data-ex="${esc(id)}" aria-expanded="${on}"><span><b>${esc(e.nome)}</b><small>${esc(seriesTxt(u.series))} · ${esc(dsem(u.data))}</small></span><span class="selo ${sc}">${esc(stx)}</span></button>${on?`<div class="exd">${grafEx(ses)}<ul class="lst">${ses.slice(-6).reverse().map(x=>`<li><span>${esc(dsem(x.data))}</span><span>${esc(seriesTxt(x.series))}</span></li>`).join('')}</ul><p class="small">${esc(musc)} · faixa de ${lo} a ${hi} repetições, sobe ${n1(e.passo||2.5)} kg · ${cg>0?`maior carga ${n1(cg)} kg, força estimada recorde ${n1(fm)} kg`:`recorde ${fm} repetições`}</p></div>`:''}`}).join('');
-  const cEx=`<div class="card"><h3>EXERCÍCIOS<span>quando subir a carga</span></h3>${exRows||'<p class="small" style="margin:0">Nenhum exercício ainda. Me conta o treino ("supino 30 kg: 10, 10, 9, 8") e eu lanço.</p>'}${exRows?'<p class="small">Sobe a carga quando todas as séries chegam no topo da faixa. Parado: três treinos na mesma carga sem ganhar repetição. Toca no exercício pra ver a evolução.</p>':''}</div>`;
+  const cEx=`<div class="card"><h3>EXERCÍCIOS<span>quando subir a carga</span></h3>${exRows||'<p class="small" style="margin:0">Nenhum exercício ainda. Me conta o treino ("supino 30 kg: 10, 10, 9, 8") e eu lanço.</p>'}${exRows?'<p class="small">A carga de referência é a que teve mais séries no último treino; a série pesada isolada fica no recorde. Sobe quando todas as séries nela chegam no topo da faixa. Parado: três treinos na mesma carga sem ganhar repetição. Toca no exercício pra ver a evolução.</p>':''}</div>`;
   /* anotações: dor, limite e sensação, com a data */
   const notas=Object.keys(treino).sort().reverse().flatMap(d=>(treino[d].notas||[]).map(n=>[d,n])).slice(0,8);
   const cNt=`<div class="card"><h3>ANOTAÇÕES<span>dor, limite, sensação</span></h3>${notas.length?`<ul class="lst nt">${notas.map(([d,n])=>`<li><span>${esc(dtxt(d))}</span><span>${esc(n)}</span></li>`).join('')}</ul>`:'<p class="small" style="margin:0">O que tu contar de dor, limite ou sensação no treino fica aqui, com a data.</p>'}</div>`;

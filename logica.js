@@ -316,19 +316,25 @@
   }
   const melhor = s => Math.max(...s.series.map(forca));
   const cargaDe = s => Math.max(...s.series.map(x => +x.kg || 0));
-  /* Dupla progressão: todas as séries na carga do dia no topo da faixa, sobe a carga;
+  /* Carga de referência do treino: a carga com mais séries (empate: a mais pesada); a série pesada isolada fica só como recorde */
+  function cargaRef(s) {
+    const n = {};
+    s.series.forEach(x => { const k = +x.kg || 0; n[k] = (n[k] || 0) + 1; });
+    return Object.keys(n).map(Number).sort((a, b) => n[b] - n[a] || b - a)[0];
+  }
+  /* Dupla progressão: todas as séries na carga de referência no topo da faixa, sobe a carga;
      três treinos seguidos na mesma carga sem ganhar repetição, parado; senão, mantém e busca o topo */
   function progressao(ses, ex) {
     const u = ses[ses.length - 1];
     if (!u) return null;
-    const [, hi] = ex.faixa || [8, 12], passo = ex.passo || 2.5, kg = cargaDe(u);
+    const [, hi] = ex.faixa || [8, 12], passo = ex.passo || 2.5, kg = cargaRef(u);
     const reps = s => s.series.filter(x => (+x.kg || 0) === kg).reduce((a, x) => a + (+x.r || 0), 0);
     if (u.series.filter(x => (+x.kg || 0) === kg).every(x => (+x.r || 0) >= hi)) return { tipo: 'sobe', kg: kg + passo, de: kg };
     const t3 = ses.slice(-3);
-    if (t3.length === 3 && t3.every(s => cargaDe(s) === kg) && reps(t3[2]) <= reps(t3[0])) return { tipo: 'parado', kg };
+    if (t3.length === 3 && t3.every(s => cargaRef(s) === kg) && reps(t3[2]) <= reps(t3[0])) return { tipo: 'parado', kg };
     return { tipo: 'mantem', kg, hi };
   }
 
-  const api = { MUSC, PRIORIDADE, METAS, segunda, seriesMusc, ultimoMusc, sugestoes, e1rm, forca, sessoes, melhor, cargaDe, progressao, kcal, soma, iso, soma1, entre, itensDaRefeicao, totalDia, marcadas, fechado, sequencia, maiorSeq, MED, COMPLETA, ordena, completa, shapeDe, shapeAtual, shapeLevel, bracoC, alertaCintura, recordes, proximas, gasto, TIPOS, nomeTipo, atividades, NIVEIS, MARCOS, conquistas, nivel, corpoEm, formas, REF };
+  const api = { MUSC, PRIORIDADE, METAS, segunda, seriesMusc, ultimoMusc, sugestoes, e1rm, forca, sessoes, melhor, cargaDe, cargaRef, progressao, kcal, soma, iso, soma1, entre, itensDaRefeicao, totalDia, marcadas, fechado, sequencia, maiorSeq, MED, COMPLETA, ordena, completa, shapeDe, shapeAtual, shapeLevel, bracoC, alertaCintura, recordes, proximas, gasto, TIPOS, nomeTipo, atividades, NIVEIS, MARCOS, conquistas, nivel, corpoEm, formas, REF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BO = api;
 })(this);
