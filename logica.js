@@ -225,6 +225,69 @@
     };
   }
 
-  const api = { kcal, soma, iso, soma1, entre, itensDaRefeicao, totalDia, marcadas, fechado, sequencia, maiorSeq, MED, COMPLETA, ordena, completa, shapeDe, shapeAtual, shapeLevel, bracoC, alertaCintura, recordes, proximas, gasto, TIPOS, nomeTipo, atividades, NIVEIS, MARCOS, conquistas, nivel, corpoEm, formas, REF };
+  /* Musculação: séries por músculo na semana (segunda a domingo) e progressão de carga por exercício */
+  const MUSC = [['peito', 'Peito'], ['costas', 'Costas'], ['trapezio', 'Trapézio'], ['ombroFrontal', 'Ombro frontal'], ['ombroLateral', 'Ombro lateral'], ['ombroPosterior', 'Ombro posterior'],
+    ['biceps', 'Bíceps'], ['triceps', 'Tríceps'], ['antebraco', 'Antebraço'], ['abdomen', 'Abdômen'], ['quadriceps', 'Quadríceps'], ['posterior', 'Posterior de coxa'], ['gluteo', 'Glúteo'], ['panturrilha', 'Panturrilha']];
+  /* Faixa de séries por semana: 10 a 20 (Schoenfeld, Ogborn e Krieger, 2017); a partir de 14 nos que fazem o V e o braço */
+  const PRIORIDADE = ['costas', 'ombroLateral', 'biceps', 'triceps'];
+  const METAS = Object.fromEntries(MUSC.map(([k]) => [k, PRIORIDADE.includes(k) ? [14, 20] : [10, 20]]));
+  const segunda = s => soma1(s, -((dt(s).getDay() + 6) % 7));
+
+  /* Séries de cada músculo entre duas datas: cada série vale o peso do músculo no exercício (1 o principal, 0,5 o secundário) */
+  function seriesMusc(treino, exs, de, ate) {
+    const out = {};
+    Object.entries(treino).forEach(([d, t]) => {
+      if (d < de || d > ate) return;
+      (t.itens || []).forEach(it => {
+        const e = exs[it.ex], n = (it.series || []).length;
+        if (e) Object.entries(e.musc || {}).forEach(([m, w]) => { out[m] = (out[m] || 0) + n * w; });
+      });
+    });
+    return out;
+  }
+  /* Último dia em que cada músculo trabalhou, como principal ou secundário */
+  function ultimoMusc(treino, exs) {
+    const out = {};
+    Object.keys(treino).sort().forEach(d => (treino[d].itens || []).forEach(it => {
+      const e = exs[it.ex];
+      if (e && (it.series || []).length) Object.keys(e.musc || {}).forEach(m => { out[m] = d; });
+    }));
+    return out;
+  }
+  /* Pra treinar: os músculos com mais séries faltando na semana, fora os que trabalharam hoje ou ontem.
+     Empate: primeiro os do V e do braço, depois os grandes; ombro frontal, trapézio e antebraço já ganham série dos outros exercícios */
+  const ORDEM = ['costas', 'ombroLateral', 'biceps', 'triceps', 'peito', 'quadriceps', 'posterior', 'gluteo', 'ombroPosterior', 'panturrilha', 'abdomen', 'trapezio', 'ombroFrontal', 'antebraco'];
+  function sugestoes(treino, exs, metas, hoje) {
+    const s = seriesMusc(treino, exs, segunda(hoje), hoje), ult = ultimoMusc(treino, exs);
+    const todos = MUSC.map(([k, nome]) => ({ k, nome, falta: Math.max(0, metas[k][0] - (s[k] || 0)), ult: ult[k] || null })).filter(m => m.falta > 0);
+    const livres = todos.filter(m => !m.ult || entre(m.ult, hoje) >= 2)
+      .sort((a, b) => b.falta - a.falta || ORDEM.indexOf(a.k) - ORDEM.indexOf(b.k)).slice(0, 4);
+    return { livres, faltando: todos.length };
+  }
+
+  /* Força estimada de uma série (Epley): carga × (1 + repetições / 30). Sem carga (peso do corpo), vale a repetição. */
+  const e1rm = (kg, r) => kg * (1 + r / 30);
+  const forca = x => (+x.kg || 0) > 0 ? e1rm(+x.kg, +x.r || 0) : +x.r || 0;
+  function sessoes(treino, id) {
+    return Object.keys(treino).sort()
+      .map(d => ({ data: d, series: (treino[d].itens || []).filter(it => it.ex === id).flatMap(it => it.series || []) }))
+      .filter(s => s.series.length);
+  }
+  const melhor = s => Math.max(...s.series.map(forca));
+  const cargaDe = s => Math.max(...s.series.map(x => +x.kg || 0));
+  /* Dupla progressão: todas as séries na carga do dia no topo da faixa, sobe a carga;
+     três treinos seguidos na mesma carga sem ganhar repetição, parado; senão, mantém e busca o topo */
+  function progressao(ses, ex) {
+    const u = ses[ses.length - 1];
+    if (!u) return null;
+    const [, hi] = ex.faixa || [8, 12], passo = ex.passo || 2.5, kg = cargaDe(u);
+    const reps = s => s.series.filter(x => (+x.kg || 0) === kg).reduce((a, x) => a + (+x.r || 0), 0);
+    if (u.series.filter(x => (+x.kg || 0) === kg).every(x => (+x.r || 0) >= hi)) return { tipo: 'sobe', kg: kg + passo, de: kg };
+    const t3 = ses.slice(-3);
+    if (t3.length === 3 && t3.every(s => cargaDe(s) === kg) && reps(t3[2]) <= reps(t3[0])) return { tipo: 'parado', kg };
+    return { tipo: 'mantem', kg, hi };
+  }
+
+  const api = { MUSC, PRIORIDADE, METAS, segunda, seriesMusc, ultimoMusc, sugestoes, e1rm, forca, sessoes, melhor, cargaDe, progressao, kcal, soma, iso, soma1, entre, itensDaRefeicao, totalDia, marcadas, fechado, sequencia, maiorSeq, MED, COMPLETA, ordena, completa, shapeDe, shapeAtual, shapeLevel, bracoC, alertaCintura, recordes, proximas, gasto, TIPOS, nomeTipo, atividades, NIVEIS, MARCOS, conquistas, nivel, corpoEm, formas, REF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BO = api;
 })(this);
