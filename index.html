@@ -360,12 +360,14 @@ function boneco(f,c){
     const x=v=>100+sg*v;
     P.push(['coxa'+sf,cap(x(15),174,cx/2,x(14),240,cx*.27)]);
     P.push(['pant'+sf,cap(x(14),244,cx*.27,x(14.5),266,p/2)+cap(x(14.5),266,p/2,x(13),326,p*.25)+`M${x(13)} 322Q${x(26)} 330 ${x(25)} 340L${x(7)} 340Q${x(6)} 328 ${x(13)} 322Z`]);
-    P.push(['braco'+sf,cap(x(S-6),76,b/2,x(S+1),132,b*.36)]);
-    P.push(['ant'+sf,cap(x(S+1),132,a/2,x(S+3),186,a*.3)+`M${x(S+3)} 186Q${x(S+11)} 196 ${x(S+6)} 212Q${x(S-1)} 208 ${x(S+3)} 186Z`]);
+    /* braços abertos uns 13 graus a partir do ombro, pra aparecer o V do tronco */
+    const ab=` transform="rotate(${-sg*13} ${x(S-6)} 76)"`;
+    P.push(['braco'+sf,cap(x(S-6),76,b/2,x(S+1),132,b*.36),ab]);
+    P.push(['ant'+sf,cap(x(S+1),132,a/2,x(S+3),186,a*.3)+`M${x(S+3)} 186Q${x(S+11)} 196 ${x(S+6)} 212Q${x(S-1)} 208 ${x(S+3)} 186Z`,ab]);
   };
   lado(-1,f.bD,f.aD,f.cD,f.pD,'D');lado(1,f.bE,f.aE,f.cE,f.pE,'E');
   const tronco=`M89 58Q${100-S*.7} 60 ${100-S} 72L${100-T} 94Q${100-T+1} 112 ${100-W} 128Q${100-H} 140 ${100-H} 160L100 178L${100+H} 160Q${100+H} 140 ${100+W} 128Q${100+T-1} 112 ${100+T} 94L${100+S} 72Q${100+S*.7} 60 111 58Z`;
-  const el=([k,d])=>`<path class="${c}"${g(k)} d="${d}"/>`;
+  const el=([k,d,t])=>`<path class="${c}"${g(k)} d="${d}"${t||''}/>`;
   return P.filter(([k])=>/coxa|pant/.test(k)).map(el).join('')+`<path class="${c}"${g('tronco')} d="${tronco}"/>`+P.filter(([k])=>/braco|ant/.test(k)).map(el).join('')+`<circle class="${c}"${g('tronco')} cx="100" cy="28" r="20"/><path class="${c}" d="M91 44h18v16h-18z"/>`;
 }
 const LBL=Object.fromEntries(BO.MED.map(([k,l,d])=>[k,[l,d]]));
