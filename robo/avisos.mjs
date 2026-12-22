@@ -1,4 +1,4 @@
-/* Habits: robô dos avisos no iPhone. Monta as mensagens a partir do banco; quem envia é o index.ts.
+/* The Journey: robô dos avisos no iPhone. Monta as mensagens a partir do banco; quem envia é o index.ts.
    Usa as contas do app (logica.js, passado como BO), então a tela e o aviso dizem a mesma coisa.
    Tipos: minuto (troféu novo e cintura), manha (8h), treino (11h), dieta (19h30), noite (22h30), semana (domingo 21h). */
 

@@ -1,4 +1,4 @@
-/* Habits: robô dos avisos (função habits-avisos no Supabase).
+/* The Journey: robô dos avisos (função habits-avisos no Supabase).
    Chamado pelo agendador do banco com ?tipo= (minuto, manha, treino, dieta, noite, semana).
    As contas vêm do logica.js publicado no site, as mesmas da tela. */
 import webpush from 'npm:web-push@3.6.7';
@@ -40,7 +40,7 @@ Deno.serve(async req => {
 
   /* teste: um aviso simples pros aparelhos (ou pra uma inscrição mandada no corpo, pra conferir o envio) */
   const r = tipo === 'teste'
-    ? { msgs: [{ title: 'Habits', body: 'Avisos ligados.', aba: 'home', tag: 'teste' }], mudou: false, av: null,
+    ? { msgs: [{ title: 'The Journey', body: 'Avisos ligados.', aba: 'home', tag: 'teste' }], mudou: false, av: null,
         subs: corpo.sub ? [{ id: 'teste', sub: corpo.sub }] : rows!.filter(x => x.colecao === 'push').map(x => ({ id: x.id, ...x.data })) }
     : monta(BO, rows, tipo);
 

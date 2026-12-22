@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Habits</title>
+<title>The Journey</title>
 <meta name="theme-color" content="#121a2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Habits">
+<meta name="apple-mobile-web-app-title" content="The Journey">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -329,7 +329,7 @@ nav.tabs a.on{color:var(--acT);background:var(--pan)}
   <div id="view"><p class="note">Carregando…</p></div>
 </div>
 <dialog class="login" id="login"><form id="flogin" method="dialog">
-  <h2>MAIA</h2><p>HABITS · mesmo login da Carteira</p>
+  <h2>MAIA</h2><p>THE JOURNEY · mesmo login da Carteira</p>
   <label>EMAIL<input type="email" name="email" autocomplete="username" required></label>
   <label>SENHA<input type="password" name="senha" autocomplete="current-password" required></label>
   <p class="erro" id="lerro"></p>
@@ -701,8 +701,8 @@ async function ativaAvisos(){
   render();
 }
 const avisoBar=()=>avisoEst==='off'?`<div class="card avb"><span><b>Avisos neste aparelho</b>: troféu novo, treino às 11h, jantar às 19h30 e dia aberto às 22h30.</span><button id="avon">Ativar avisos</button></div>`
-  :avisoEst==='ios'?`<div class="card avb"><span><b>Avisos</b>: abre o Habits pelo ícone da Tela de Início pra ativar.</span></div>`
-  :avisoEst==='negado'?`<div class="card avb"><span><b>Avisos bloqueados</b>: libera em Ajustes, Notificações, Habits.</span></div>`:'';
+  :avisoEst==='ios'?`<div class="card avb"><span><b>Avisos</b>: abre o The Journey pelo ícone da Tela de Início pra ativar.</span></div>`
+  :avisoEst==='negado'?`<div class="card avb"><span><b>Avisos bloqueados</b>: libera em Ajustes, Notificações, The Journey.</span></div>`:'';
 
 /* Troféu novo: abre a tela de conquista uma vez (anim) e deixa a bolinha no Rewards até abrir a aba (vistos).
    Fica no banco, então o que foi visto no iPhone não aparece de novo no Mac. */
