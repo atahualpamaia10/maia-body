@@ -230,7 +230,7 @@
       seq(100, 4),
       bracoDeg(40, 4, 'road40', 'Road to 40'),
       shapeDeg(1.618, 4, 'adonis', 'Road to 1.618'),
-      vo2Deg(54, 4, 'vo254', 'Road to 54'),
+      vo2Deg(54, 4, 'vo254'),
       ...musc(4),
       ...ativ(4)
     ];
