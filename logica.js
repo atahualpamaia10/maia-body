@@ -113,7 +113,7 @@
   const gasto = (kg, perfil) => (66.5 + 13.75 * kg + 5 * perfil.altura - 6.8 * perfil.idade) * perfil.fa;
 
   /* Atividades do dia: treinos (lista de tipos), alongamento e meditação. Não entram no dia fechado. */
-  const TIPOS = { casa: 'Em casa', academia: 'Academia', futebol: 'Futebol' };
+  const TIPOS = { casa: 'Em casa', academia: 'Academia', futebol: 'Futebol', corrida: 'Corrida' };
   const nomeTipo = t => TIPOS[t] || t;
   function atividades(dias) {
     const out = { treinos: 0, tipos: {}, along: 0, medit: 0 };
@@ -173,6 +173,7 @@
     const sh = shapeAtual(meds);
     const at = atividades(dias);
     const semC = semanasCompletas(treino, exs, metas), cargas = aumentosCarga(treino);
+    const v2 = Math.max(0, ...(st.vo2 || []).map(x => +x.valor || 0));
     const f1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
     const f3 = v => v.toFixed(3).replace('.', ',');
     const seq = (n, nv) => ({ id: 'seq' + n, nivel: nv, nome: n + ' dias seguidos', ok: best >= n, prog: `${Math.min(best, n)} de ${n}` });
@@ -184,6 +185,8 @@
     /* Escadinhas: shape até 1,618 e braço contraído até 40, um degrau por nível */
     const shapeDeg = (alvo, nv, id, nome) => ({ id, nivel: nv, nome: nome || 'Shape ' + String(alvo.toFixed(2)).replace('.', ','), ok: !!sh && sh.valor >= alvo, prog: sh ? `${f3(sh.valor)} de ${f3(alvo)}` : 'medir ombro e cintura' });
     const bracoDeg = (cm, nv, id, nome) => ({ id, nivel: nv, nome: nome || `Braço ${cm} cm`, ok: c40 >= cm, prog: c40 ? `${f1(c40)} de ${cm} cm contraído` : 'medir contraído' });
+    /* VO2 máx. do Garmin: escadinha até 54, o "superior" da tabela da Garmin pra 30 a 39 anos */
+    const vo2Deg = (alvo, nv, id, nome) => ({ id, nivel: nv, nome: nome || 'VO2 ' + alvo, ok: v2 >= alvo, prog: v2 ? `${f1(v2)} de ${alvo}` : 'mandar o VO2 do Garmin' });
     const musc = nv => {
       const s = [1, 4, 12, 26][nv - 1], c = [5, 10, 25, 50][nv - 1];
       return [
@@ -208,22 +211,26 @@
       { id: 'peso4', nivel: 1, nome: 'Mês de pesagens', ok: bestSem >= 4, prog: `${Math.min(bestSem, 4)} de 4 semanas` },
       shapeDeg(1.40, 1, 'shape140'),
       bracoDeg(37, 1, 'braco37'),
+      vo2Deg(50, 1, 'vo250'),
       ...musc(1),
       ...ativ(1),
       seq(30, 2),
       { id: 'cint3', nivel: 2, nome: 'Cintura estável por 3 medições', ok: estavel, prog: `${Math.min(cints.length, 3)} de 3 medições` },
       shapeDeg(1.45, 2, 'shape145'),
       bracoDeg(38, 2, 'braco38'),
+      vo2Deg(51, 2, 'vo251'),
       ...musc(2),
       ...ativ(2),
       ...cm,
       shapeDeg(1.50, 3, 'shape150'),
       bracoDeg(39, 3, 'braco39'),
+      vo2Deg(52, 3, 'vo252'),
       ...musc(3),
       ...ativ(3),
       seq(100, 4),
       bracoDeg(40, 4, 'road40', 'Road to 40'),
       shapeDeg(1.618, 4, 'adonis', 'Road to 1.618'),
+      vo2Deg(54, 4, 'vo254', 'Road to 54'),
       ...musc(4),
       ...ativ(4)
     ];
