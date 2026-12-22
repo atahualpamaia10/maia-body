@@ -107,6 +107,7 @@ details.ref summary::after{content:"+"}details.ref[open] summary::after{content:
 .hist .lst li span:first-child{color:var(--mute)}
 .mq{background:var(--pan);border:2px solid var(--ac);padding:12px;margin-bottom:10px}
 .mq.s{border-color:var(--line)}
+.corr{display:flex;gap:10px;align-items:flex-start;margin:10px 0 2px;padding-top:10px;border-top:1px solid var(--line)}.corr>div{min-width:0}.corr b{font:600 13px Oxanium,sans-serif}.corr.ok b{color:var(--acT)}.corr .chk{flex:none;margin-top:2px}.mq .gf{margin-top:10px}
 .mq .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .mq .t b{font:700 13px Oxanium,sans-serif;color:var(--acT)}
 .mq .t span{font:700 20px Oxanium,sans-serif;white-space:nowrap}
@@ -372,7 +373,7 @@ const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 
 /* Estado */
 let db=null,ok=false,exemplo=false;
-let perfil=null,plano=null,dias={},meds=[],pesos=[],treino={},exs={},cfgTreino=null;
+let perfil=null,plano=null,dias={},meds=[],pesos=[],vo2=[],treino={},exs={},cfgTreino=null;
 let rw=null,rwOk=false,novosTela=[],rwTimer=null,frases=[];
 let trModo='semana',trOff=0,exAberto=null;
 let sel=hojeISO(),aberta=null,parte='bracoD',calOff=0,erroTxt='',tpAberto=false;
@@ -396,6 +397,8 @@ function carregaExemplo(){
     {id:'m25',data:'2025-01-01',rotulo:'2025',aprox:true,v:{ombroFrente:66,torax:106,quadril:107,bracoD:33.5,bracoE:33.5,antD:28,antE:28,coxaD:65,coxaE:65,pantD:40,pantE:40}},
     {id:'mx',data:BO.soma1(h,-3),v:{ombro:121,ombroFrente:66.5,torax:105,cintura:86,abdomen:88,quadril:106,bracoD:34,bracoE:33.5,bracoCD:37.5,bracoCE:37,antD:28.5,antE:28,coxaD:65.5,coxaE:65,pantD:40,pantE:39.5}}];
   pesos=[{data:BO.soma1(h,-3),kg:89.4},{data:BO.soma1(h,-10),kg:89}];
+  vo2=[{data:BO.soma1(h,-40),valor:48},{data:BO.soma1(h,-12),valor:49},{data:BO.soma1(h,-2),valor:49}];
+  dias[BO.soma1(h,-2)].treinos=['corrida'];
   exs={supino:{nome:'Supino reto com barra',musc:{peito:1,triceps:.5,ombroFrontal:.5},faixa:[8,12],passo:2.5},
     puxada:{nome:'Puxada na frente',musc:{costas:1,biceps:.5},faixa:[8,12],passo:2.5},
     elevacao:{nome:'Elevação lateral com halter',musc:{ombroLateral:1},faixa:[12,15],passo:1},
@@ -418,7 +421,7 @@ function carregaExemplo(){
 
 const meta=()=>({kcal:+perfil.kcal||0,p:+perfil.p||0,c:+perfil.c||0,g:+perfil.g||0});
 const pronto=()=>ok&&perfil&&plano;
-const st=()=>({dias,plano,meta:meta(),meds,pesos,treino,exs,metas:metasTr()});
+const st=()=>({dias,plano,meta:meta(),meds,pesos,vo2,treino,exs,metas:metasTr()});
 const tab=()=>({'#hoje':'hoje','#treino':'treino','#corpo':'corpo','#rewards':'rewards'}[location.hash]||'home');
 const rot=m=>m.rotulo||dtxt(m.data)+'/'+m.data.slice(2,4);
 const dlt=v=>(v>0?'+':'-')+n1(Math.abs(v));
@@ -492,9 +495,9 @@ const GRUPOS={tronco:['ombro','ombroFrente','torax','cintura','abdomen','quadril
 const EVO=[['Ombro em volta',[['ombro','--ac']]],['Ombro pela frente',[['ombroFrente','--ac']]],['Tórax',[['torax','--ac']]],['Cintura',[['cintura','--ac']]],['Abdômen',[['abdomen','--ac']]],['Quadril',[['quadril','--ac']]],
   ['Braço relaxado',[['bracoD','--ac','dir.'],['bracoE','--s2','esq.']]],['Braço contraído',[['bracoCD','--ac','dir.'],['bracoCE','--s2','esq.']]],['Antebraço',[['antD','--ac','dir.'],['antE','--s2','esq.']]],
   ['Coxa',[['coxaD','--ac','dir.'],['coxaE','--s2','esq.']]],['Panturrilha',[['pantD','--ac','dir.'],['pantE','--s2','esq.']]]];
-function grafico(tit,ks){
+function grafico(tit,ks,src){
   const num=(m,k)=>m.v&&typeof m.v[k]==='number';
-  const pts=BO.ordena(meds).filter(m=>ks.some(([k])=>num(m,k)));
+  const pts=BO.ordena(src||meds).filter(m=>ks.some(([k])=>num(m,k)));
   if(!pts.length)return '';
   const tm=m=>new Date(m.data+'T12:00').getTime(),t0=tm(pts[0]),t1=tm(pts[pts.length-1]);
   const vals=pts.flatMap(m=>ks.filter(([k])=>num(m,k)).map(([k])=>m.v[k]));
@@ -539,6 +542,12 @@ function vCorpo(){
     :`<div class="mq"><div class="t"><b>MISSÃO PRINCIPAL: ROAD TO 1.618</b><span>-</span></div><small>Mede a volta do ombro e a cintura pra começar.</small></div>`;
   const c40=Math.max(0,...meds.map(BO.bracoC).filter(Boolean)),lc=o.filter(BO.bracoC).pop();
   const mq2=`<div class="mq s"><div class="t"><b>MISSÃO: ROAD TO 40</b><span>${c40?n1(c40):'-'}</span></div>${c40?`${bar('str',pct(c40-30,10),16)}<small>braço contraído · direito ${n1(lc.v.bracoCD)}, esquerdo ${n1(lc.v.bracoCE)} · faltam ${n1(Math.max(0,40-c40))} cm</small>`:'<small>Mede o braço contraído pra começar.</small>'}</div>`;
+  /* VO2 máx.: o número do Garmin, que ele manda pelo Claude, e a corrida da semana (1 por semana enquanto não volta o futebol) */
+  const vs=BO.ordena(vo2.map(x=>({data:x.data,v:{vo2:+x.valor}}))),v2=vs.length?vs[vs.length-1].v.vo2:0,h=hojeISO();
+  let corr=0;for(let d=BO.segunda(h);d<=h;d=BO.soma1(d,1))corr+=((dias[d]||{}).treinos||[]).filter(t=>t==='corrida').length;
+  const mq3=`<div class="mq s"><div class="t"><b>MISSÃO: ROAD TO 54</b><span>${v2?n1(v2):'-'}</span></div>${v2?`${bar('sta',pct(v2-40,14),16)}<small>VO2 máx. do Garmin · ${v2>=54?'superior':v2>=48.3?'excelente':v2>=44?'bom':'abaixo do bom'} pra 30 a 39 anos; superior a partir de 54 · ${v2>=54?'chegou':'faltam '+n1(54-v2)}</small>`:'<small>Me manda o VO2 que o Garmin mostra pra começar.</small>'}
+    <div class="corr${corr?' ok':''}"><span class="chk${corr?' on':''}"></span><div><b>Corrida da semana ${corr?'feita':'em aberto'}</b><small>4x4: 10 min de trote, 4 tiros de 4 min forte (85% a 95% da frequência máxima) com 3 min de trote entre eles, 5 min pra soltar. Uma por semana enquanto o futebol não volta.</small></div></div>
+    ${vs.length?grafico('VO2 máx.',[['vo2','--teal']],vs):''}</div>`;
   const prox=BO.proximas(meds,pesos,hojeISO()),ps=pesos.slice().sort((a,b)=>a.data<b.data?1:-1),up=ps[0];
   const peso=`<div class="tw"><div class="chip"><b>${up?n1(up.kg):'-'}</b><small>kg · ${prox.pesar===0?'pesar hoje':'pesar em '+prox.pesar+(prox.pesar===1?' dia':' dias')}</small></div><div class="chip"><b>${prox.medir}</b><small>${prox.medir===0?'medir hoje':prox.medir===1?'dia pra medir':'dias pra medir'}</small></div></div>
     <form class="peso" id="fpeso"><input id="kg" inputmode="decimal" placeholder="Peso de hoje, em kg" aria-label="Peso de hoje em kg"><button type="submit">SALVAR</button></form>
@@ -546,7 +555,7 @@ function vCorpo(){
   const cols=o.slice(-5),rows=BO.MED.filter(([k])=>cols.some(m=>m.v&&typeof m.v[k]==='number'));
   const tb=`<h3>TODAS AS MEDIDAS<span>cm</span></h3><div class="scroll"><table class="tbl"><thead><tr><th>Medida</th>${cols.map(m=>`<th>${esc(rot(m))}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,l,dir])=>{let prev=null;return `<tr><td>${esc(l)}</td>${cols.map(m=>{const v=m.v&&m.v[k];if(typeof v!=='number')return '<td><small>-</small></td>';const dv=prev!=null?v-prev:0;prev=v;return `<td class="n">${n1(v)}${dv?`<small class="${cls(dir,dv)}">${dlt(dv)}</small>`:''}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div><p class="small">Verde é o lado bom da meta: subir em tudo, menos cintura e abdômen. As de 2023 e 2024 são do mês, e a de 2025 é do ano, sem mês. As medidas entram pela conversa com o Claude.</p>`;
   const evo=`<h3>EVOLUÇÃO<span class="lgd"><i style="background:var(--ac)"></i>direito<i style="background:var(--s2)"></i>esquerdo · cm</span></h3><div class="evo">${EVO.map(([t,ks])=>grafico(t,ks)).join('')}</div>`;
-  return `<h3>EQUIPAMENTO<span>toque pra ver o histórico</span></h3>${gear}${hist}<div class="grid" style="margin-top:6px"><div><h3>MISSÕES DO CORPO</h3>${mq1}${mq2}</div><div><h3>PESO E MEDIÇÃO</h3>${peso}</div><div class="full">${evo}</div><div class="full">${tb}</div></div>`;
+  return `<h3>EQUIPAMENTO<span>toque pra ver o histórico</span></h3>${gear}${hist}<div class="grid" style="margin-top:6px"><div><h3>MISSÕES DO CORPO</h3>${mq1}${mq2}${mq3}</div><div><h3>PESO E MEDIÇÃO</h3>${peso}</div><div class="full">${evo}</div><div class="full">${tb}</div></div>`;
 }
 
 /* ---------- Treino: séries por músculo, o que treinar, progressão de cada exercício e anotações ---------- */
@@ -657,7 +666,7 @@ function vHome(){
   const cAt=`<div class="card"><h3>ATIVIDADES<span>desde o começo</span></h3><div class="atv">${linhaAt('Treinos',tipos,at.treinos)}${linhaAt('Alongamentos','',at.along)}${linhaAt('Meditações','',at.medit)}</div></div>`;
   const N=BO.nivel(BO.conquistas(st()));
   const cTr=`<div class="card"><h3>TROFÉUS DO NÍVEL ${N.nome.toUpperCase()}<span>${N.feitos} de ${N.total}</span></h3><div class="trs">${N.trofeus.map(c=>`<div class="${c.ok?'on':'off'}">${CUP(N.i)}<span>${esc(c.nome)}</span>${c.ok?'':c.prog?`<em>${esc(c.prog)}</em>`:''}</div>`).join('')}</div></div>`;
-  const como=`<details class="ref"><summary>COMO O APP FUNCIONA</summary><ul class="como"><li><b>Hoje</b>: as quatro refeições do plano. Marca quando comer, ou toca no nome pra ver os itens. Comeu outra coisa: me conta e eu ajusto. O dia fecha com as quatro refeições, calorias entre 90% e 110% da meta e proteína a partir de 90%.</li><li><b>Atividades</b>: treino (com o tipo), alongamento e meditação têm o seu check. Não entram no dia fechado, então dia de descanso não quebra a sequência. Cada 5, 10, 25, 50 e 100 vira troféu.</li><li><b>Treino</b>: me conta os exercícios com carga e repetições ("supino 30 kg: 10, 10, 9, 8"), na hora ou colando as anotações depois. A aba mostra as séries de cada músculo na semana e no mês, quanto falta pra faixa de 10 a 20, os músculos pra treinar e quando subir a carga de cada exercício. Dor, limite e sensação que tu contar ficam nas anotações.</li><li><b>Corpo</b>: o boneco muda de forma com as tuas medidas. A missão principal é o shape (volta do ombro ÷ cintura) chegar em 1,618; a outra é o braço contraído chegar em 40.</li><li><b>Troféus</b>: 47, em cinco níveis (Começo, Ritmo, Disciplina, Elite, Lenda). O nível sobe quando tu ganha todos os troféus dele. O shape e o braço contraído sobem em escadinha, um degrau por nível, e a musculação conta as semanas completas e os aumentos de carga. Troféu novo abre a tela de conquista, e a bolinha no Rewards fica até tu abrir a aba. O Rewards mostra o calendário, todos os troféus e os recordes.</li><li><b>Comigo</b>: me fala "comi X", "pesei Y", "treinei", "alonguei", "meditei" ou manda as medidas, e eu lanço aqui.</li></ul></details>`;
+  const como=`<details class="ref"><summary>COMO O APP FUNCIONA</summary><ul class="como"><li><b>Hoje</b>: as quatro refeições do plano. Marca quando comer, ou toca no nome pra ver os itens. Comeu outra coisa: me conta e eu ajusto. O dia fecha com as quatro refeições, calorias entre 90% e 110% da meta e proteína a partir de 90%.</li><li><b>Atividades</b>: treino (com o tipo), alongamento e meditação têm o seu check. Não entram no dia fechado, então dia de descanso não quebra a sequência. Cada 5, 10, 25, 50 e 100 vira troféu.</li><li><b>Treino</b>: me conta os exercícios com carga e repetições ("supino 30 kg: 10, 10, 9, 8"), na hora ou colando as anotações depois. A aba mostra as séries de cada músculo na semana e no mês, quanto falta pra faixa de 10 a 20, os músculos pra treinar e quando subir a carga de cada exercício. Dor, limite e sensação que tu contar ficam nas anotações.</li><li><b>Corpo</b>: o boneco muda de forma com as tuas medidas. A missão principal é o shape (volta do ombro ÷ cintura) chegar em 1,618; a outra é o braço contraído chegar em 40, e o VO2 máx. do Garmin chegar em 54, com uma corrida intervalada por semana.</li><li><b>Troféus</b>: 51, em cinco níveis (Começo, Ritmo, Disciplina, Elite, Lenda). O nível sobe quando tu ganha todos os troféus dele. O shape, o braço contraído e o VO2 sobem em escadinha, um degrau por nível, e a musculação conta as semanas completas e os aumentos de carga. Troféu novo abre a tela de conquista, e a bolinha no Rewards fica até tu abrir a aba. O Rewards mostra o calendário, todos os troféus e os recordes.</li><li><b>Comigo</b>: me fala "comi X", "pesei Y", "VO2 49", "treinei", "alonguei", "meditei" ou manda as medidas, e eu lanço aqui.</li></ul></details>`;
   return `<div class="hcols"><div>${cHoje}${c7}</div><div>${cAt}${cTr}</div></div>${como}`;
 }
 
@@ -830,6 +839,7 @@ function pedeLogin(){
   db.collection('dias').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());dias=o;render()},fail);
   db.collection('medidas').onSnapshot(s=>{meds=lista(s);render()},fail);
   db.collection('pesos').onSnapshot(s=>{pesos=lista(s);render()},fail);
+  db.collection('vo2').onSnapshot(s=>{vo2=lista(s);render()},fail);
   db.collection('treino').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());treino=o;render()},fail);
   db.collection('exercicios').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());exs=o;render()},fail);
   db.doc('config/treino').onSnapshot(s=>{cfgTreino=s.exists?s.data():null;render()},fail);
