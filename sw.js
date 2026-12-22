@@ -2,7 +2,7 @@
    Guarda o app pra abrir rápido e offline. Supabase (dados e login) sempre na rede.
    Subir a versão do CACHE a cada mudança de página ou de conta. */
 
-const CACHE = 'maiabody-v16';
+const CACHE = 'maiabody-v17';
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const LOCAL = [
   './', 'index.html', 'config.js', 'banco.js', 'logica.js',
@@ -49,4 +49,27 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(e.request).then(hit => hit || caches.match('index.html')))
   );
+});
+
+
+/* Avisos do robô: mostra a notificação e põe o número de troféus novos no ícone */
+self.addEventListener('push', e => {
+  const d = e.data ? e.data.json() : {};
+  e.waitUntil((async () => {
+    if (typeof d.badge === 'number' && self.navigator.setAppBadge) {
+      try { d.badge ? await self.navigator.setAppBadge(d.badge) : await self.navigator.clearAppBadge(); } catch (_) {}
+    }
+    await self.registration.showNotification(d.title || 'Habits', { body: d.body || '', tag: d.tag, icon: 'icon-192.png?v=2', data: { aba: d.aba || 'home' } });
+  })());
+});
+
+/* Tocou no aviso: abre o app na aba dele (se já estiver aberto, só troca a aba) */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const aba = (e.notification.data && e.notification.data.aba) || 'home';
+  e.waitUntil((async () => {
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (cs.length) { await cs[0].focus(); cs[0].postMessage({ aba }); return; }
+    await self.clients.openWindow('./?aba=' + aba);
+  })());
 });

@@ -205,6 +205,8 @@ dialog.login::backdrop{background:var(--bg)}
 .bdg:empty{display:none}
 /* Home */
 .card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.avb{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink2)}.avb b{color:var(--ink)}
+.avb button{flex:none;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:700 13px Oxanium,sans-serif;cursor:pointer}
 .card h3{margin:0 0 10px}
 .card.hj{background:var(--acDim);border-color:transparent}
 .hcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:start}
@@ -667,8 +669,40 @@ function vHome(){
   const N=BO.nivel(BO.conquistas(st()));
   const cTr=`<div class="card"><h3>TROFÉUS DO NÍVEL ${N.nome.toUpperCase()}<span>${N.feitos} de ${N.total}</span></h3><div class="trs">${N.trofeus.map(c=>`<div class="${c.ok?'on':'off'}">${CUP(N.i)}<span>${esc(c.nome)}</span>${c.ok?'':c.prog?`<em>${esc(c.prog)}</em>`:''}</div>`).join('')}</div></div>`;
   const como=`<details class="ref"><summary>COMO O APP FUNCIONA</summary><ul class="como"><li><b>Hoje</b>: as quatro refeições do plano. Marca quando comer, ou toca no nome pra ver os itens. Comeu outra coisa: me conta e eu ajusto. O dia fecha com as quatro refeições, calorias entre 90% e 110% da meta e proteína a partir de 90%.</li><li><b>Atividades</b>: treino (com o tipo), alongamento e meditação têm o seu check. Não entram no dia fechado, então dia de descanso não quebra a sequência. Cada 5, 10, 25, 50 e 100 vira troféu.</li><li><b>Treino</b>: me conta os exercícios com carga e repetições ("supino 30 kg: 10, 10, 9, 8"), na hora ou colando as anotações depois. A aba mostra as séries de cada músculo na semana e no mês, quanto falta pra faixa de 10 a 20, os músculos pra treinar e quando subir a carga de cada exercício. Dor, limite e sensação que tu contar ficam nas anotações.</li><li><b>Corpo</b>: o boneco muda de forma com as tuas medidas. A missão principal é o shape (volta do ombro ÷ cintura) chegar em 1,618; a outra é o braço contraído chegar em 40, e o VO2 máx. do Garmin chegar em 54, com uma corrida intervalada por semana.</li><li><b>Troféus</b>: 51, em cinco níveis (Começo, Ritmo, Disciplina, Elite, Lenda). O nível sobe quando tu ganha todos os troféus dele. O shape, o braço contraído e o VO2 sobem em escadinha, um degrau por nível, e a musculação conta as semanas completas e os aumentos de carga. Troféu novo abre a tela de conquista, e a bolinha no Rewards fica até tu abrir a aba. O Rewards mostra o calendário, todos os troféus e os recordes.</li><li><b>Comigo</b>: me fala "comi X", "pesei Y", "VO2 49", "treinei", "alonguei", "meditei" ou manda as medidas, e eu lanço aqui.</li></ul></details>`;
-  return `<div class="hcols"><div>${cHoje}${c7}</div><div>${cAt}${cTr}</div></div>${como}`;
+  return `${avisoBar()}<div class="hcols"><div>${cHoje}${c7}</div><div>${cAt}${cTr}</div></div>${como}`;
 }
+
+/* Avisos no iPhone: o aparelho se inscreve uma vez e o robô do banco manda (troféu, treino, dieta, pesar, medir, semana) */
+const VAPID='BI8C7y_WEwQ-KRKYxvZ1mMPoyQHTeWy5W32NvBGC8jkkqEGUmrXXQvtOaSYxY2rxdySg_2me-sXKYwlQyrj0eh4';
+let avisoEst='';
+async function avisoChecar(){
+  const ios=/iPhone|iPad/.test(navigator.userAgent),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){avisoEst=ios&&!app?'ios':'';return}
+  const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+  avisoEst=Notification.permission==='denied'?'negado':sub&&Notification.permission==='granted'?'on':'off';
+  if(avisoEst==='on')await guardaSub(sub);
+}
+async function guardaSub(sub){
+  if(exemplo||!db)return;
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub.endpoint)));
+  const id=[...h.slice(0,10)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(localStorage.getItem('habits.push')===id)return;
+  await db.doc('push/'+id).set({sub:sub.toJSON(),aparelho:/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Mac/.test(navigator.userAgent)?'Mac':'outro',desde:hojeISO()});
+  localStorage.setItem('habits.push',id);
+}
+async function ativaAvisos(){
+  try{
+    const p=await Notification.requestPermission();
+    if(p!=='granted'){avisoEst=p==='denied'?'negado':'off';render();return}
+    const k=Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const sub=await (await navigator.serviceWorker.ready).pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+    await guardaSub(sub);avisoEst='on';
+  }catch(err){erroTxt='Não ativou os avisos ('+(err&&err.name||'erro')+').'}
+  render();
+}
+const avisoBar=()=>avisoEst==='off'?`<div class="card avb"><span><b>Avisos neste aparelho</b>: troféu novo, treino às 11h, jantar às 19h30 e dia aberto às 22h30.</span><button id="avon">Ativar avisos</button></div>`
+  :avisoEst==='ios'?`<div class="card avb"><span><b>Avisos</b>: abre o Habits pelo ícone da Tela de Início pra ativar.</span></div>`
+  :avisoEst==='negado'?`<div class="card avb"><span><b>Avisos bloqueados</b>: libera em Ajustes, Notificações, Habits.</span></div>`:'';
 
 /* Troféu novo: abre a tela de conquista uma vez (anim) e deixa a bolinha no Rewards até abrir a aba (vistos).
    Fica no banco, então o que foi visto no iPhone não aparece de novo no Mac. */
@@ -678,9 +712,12 @@ function confere(){
   const cq=BO.conquistas(st()),ganhos=cq.filter(c=>c.ok).map(c=>c.id);
   rw.anim=rw.anim||[];rw.vistos=rw.vistos||[];
   if(tab()==='rewards'){const nv=ganhos.filter(id=>!rw.vistos.includes(id));if(nv.length){novosTela=novosTela.concat(nv);rw.vistos=ganhos.slice();salvaRw();render();return}}
-  $('bdg').textContent=ganhos.filter(id=>!rw.vistos.includes(id)).length||'';
+  const nb=ganhos.filter(id=>!rw.vistos.includes(id)).length;
+  $('bdg').textContent=nb||'';
+  if(navigator.setAppBadge)(nb?navigator.setAppBadge(nb):navigator.clearAppBadge()).catch(()=>{});
   const novos=cq.filter(c=>c.ok&&!rw.anim.includes(c.id));
-  if(novos.length&&!document.querySelector('.fx')){
+  /* com o app escondido não comemora: aí o robô avisa no iPhone, e a tela sai quando voltar */
+  if(novos.length&&!document.querySelector('.fx')&&!document.hidden){
     const antes=BO.nivel(cq.map(c=>novos.includes(c)?Object.assign({},c,{ok:false}):c)),agora=BO.nivel(cq);
     celebra(novos,agora.i>antes.i?agora:null,ganhos.length);
     rw.anim=Array.from(new Set(rw.anim.concat(ganhos)));salvaRw();
@@ -774,6 +811,7 @@ document.addEventListener('pointerout',e=>{const gf=e.target.closest('.gf');if(g
 document.addEventListener('click',e=>{
   const tq=e.target.closest('[data-tt]');
   if(tq){mostraTT(tq);return}
+  if(e.target.closest('#avon')){ativaAvisos();return}
   const c=e.target.closest('[data-chk]');
   if(c){const id=c.dataset.chk;salvaDia(d=>{const r=d.ref[id]||{};r.ok=!r.ok;if(!r.ok){delete r.itens;delete r.troca}d.ref[id]=r});return}
   const tp=e.target.closest('[data-tpo]');
@@ -809,8 +847,10 @@ document.addEventListener('submit',async e=>{
   try{await db.doc('pesos/'+h).set({data:h,kg})}catch(err){erroTxt='Não salvou o peso ('+(err&&err.code||'erro')+').';hero()}
 });
 addEventListener('hashchange',()=>{tpAberto=false;if(tab()!=='rewards')novosTela=[];render();scrollTo(0,0)});
-/* Ao abrir, sempre a Home, mesmo que o link venha com a aba de antes */
-if(location.hash&&location.hash!=='#home')location.hash='home';
+/* Ao abrir, sempre a Home, mesmo que o link venha com a aba de antes; tocou num aviso, abre a aba dele */
+const abaAviso=new URLSearchParams(location.search).get('aba');
+if(abaAviso)history.replaceState(null,'',location.pathname+'#'+abaAviso);
+else if(location.hash&&location.hash!=='#home')location.hash='home';
 
 /* Login: o mesmo da Carteira. Fica salvo no aparelho depois da primeira vez. */
 function pedeLogin(){
@@ -828,7 +868,7 @@ function pedeLogin(){
 
 /* Banco */
 (async()=>{
-  if(new URLSearchParams(location.search).has('exemplo')){carregaExemplo();render();return}
+  if(new URLSearchParams(location.search).has('exemplo')){carregaExemplo();render();avisoChecar().then(render);return}
   if(!await Banco.sessao())await pedeLogin();
   db=Banco.db;
   const timer=setTimeout(()=>{if(!ok){erroTxt='O banco não respondeu. Recarrega a página.';render()}},10000);
@@ -845,6 +885,7 @@ function pedeLogin(){
   db.doc('config/treino').onSnapshot(s=>{cfgTreino=s.exists?s.data():null;render()},fail);
   db.doc('frases/lista').onSnapshot(s=>{frases=s.exists&&Array.isArray(s.data().frases)?s.data().frases:[]},fail);
   db.doc('config/rewards').onSnapshot(s=>{rw=s.exists?s.data():{anim:[],vistos:[]};rwOk=true;render()},fail);
+  avisoChecar().then(render).catch(()=>{});
 })();
 /* Voltou pro app (ex.: depois de lançar comida pelo Claude): puxa de novo */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&db)Banco.recarrega()});
@@ -858,6 +899,7 @@ if('serviceWorker' in navigator){
   const ocupado=()=>!!document.querySelector('dialog[open],[role=dialog]')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
   const recarrega=()=>ocupado()?setTimeout(recarrega,1000):location.reload();
   const tinha=!!navigator.serviceWorker.controller;let trocou;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tinha||trocou)return;trocou=true;recarrega()});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.aba)location.hash=e.data.aba});
   navigator.serviceWorker.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()}));
 }
 </script>
