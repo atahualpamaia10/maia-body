@@ -547,7 +547,7 @@ function vCorpo(){
   /* VO2 máx.: o número do Garmin, que ele manda pelo Claude, e a corrida da semana (1 por semana enquanto não volta o futebol) */
   const vs=BO.ordena(vo2.map(x=>({data:x.data,v:{vo2:+x.valor}}))),v2=vs.length?vs[vs.length-1].v.vo2:0,h=hojeISO();
   let corr=0;for(let d=BO.segunda(h);d<=h;d=BO.soma1(d,1))corr+=((dias[d]||{}).treinos||[]).filter(t=>t==='corrida').length;
-  const mq3=`<div class="mq s"><div class="t"><b>MISSÃO: VO2 54</b><span>${v2?n1(v2):'-'}</span></div>${v2?`${bar('sta',pct(v2-40,14),16)}<small>VO2 máx. do Garmin · ${v2>=54?'superior':v2>=48.3?'excelente':v2>=44?'bom':'abaixo do bom'} pra 30 a 39 anos · ${v2>=54?'chegou no superior':'faltam '+n1(54-v2)+' pro superior (54)'}</small>`:'<small>Me manda o VO2 que o Garmin mostra pra começar.</small>'}
+  const mq3=`<div class="mq s"><div class="t"><b>MISSÃO: VO2 ELITE</b><span>${v2?n1(v2):'-'}</span></div>${v2?`${bar('sta',pct(v2-40,14),16)}<small>VO2 máx. do Garmin · ${v2>=54?'superior':v2>=48.3?'excelente':v2>=44?'bom':'abaixo do bom'} pra 30 a 39 anos · ${v2>=54?'chegou no superior':'faltam '+n1(54-v2)+' pro superior (54)'}</small>`:'<small>Me manda o VO2 que o Garmin mostra pra começar.</small>'}
     <div class="corr${corr?' ok':''}"><span class="chk${corr?' on':''}"></span><div><b>Corrida da semana ${corr?'feita':'em aberto'}</b><small>4x4: 10 min de trote, 4 tiros de 4 min forte (85% a 95% da frequência máxima) com 3 min de trote entre eles, 5 min pra soltar. Uma por semana enquanto o futebol não volta.</small></div></div>
     ${vs.length?grafico('VO2 máx.',[['vo2','--teal']],vs):''}</div>`;
   const prox=BO.proximas(meds,pesos,hojeISO()),ps=pesos.slice().sort((a,b)=>a.data<b.data?1:-1),up=ps[0];
