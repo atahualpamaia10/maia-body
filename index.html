@@ -209,6 +209,20 @@ nav.tabs a svg{width:22px;height:22px}
 nav.tabs a.on{color:var(--acT);background:var(--pan)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.gear{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 6px}.gear>.fig{grid-column:1/-1;order:-1;width:min(100%,250px);margin:0 auto 10px}.slot{padding:5px 6px}.slot small{font-size:10px}.slot b{font-size:12px}.slot em{display:block;margin:0}.chip b{font-size:17px}h3 span{font-size:10px}}
+:root{--s2:#e76624}:root[data-theme=light]{--s2:#d9772b}
+.evo{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.gf{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:9px 10px 6px;position:relative}
+.gf .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline;font:600 12px Oxanium,sans-serif;color:var(--mute)}
+.gf .t b{font:700 13px Oxanium,sans-serif;color:var(--ink);white-space:nowrap}
+.gf .t b i,.lgd i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 1px 6px;vertical-align:middle}
+.gf .t b i:first-child{margin-left:0}
+.gf svg{display:block;width:100%;height:auto;margin-top:4px;overflow:visible}
+.gf svg text{font:500 10px Oxanium,sans-serif;fill:var(--faint)}
+.gf .cx{stroke:var(--line2);stroke-width:1;opacity:0}
+.gf .tt{position:absolute;top:30px;transform:translateX(-50%);background:var(--deep);border:1px solid var(--line2);border-radius:8px;padding:4px 7px;font:600 11.5px Oxanium,sans-serif;color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0}
+.gf.on .tt,.gf.on .cx{opacity:1}
+.lgd{font-weight:400;color:var(--faint)}
+@media(max-width:520px){.evo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.gf{padding:8px 8px 5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -357,6 +371,33 @@ function boneco(f,c){
 const LBL=Object.fromEntries(BO.MED.map(([k,l,d])=>[k,[l,d]]));
 const GRUPOS={tronco:['ombro','ombroFrente','torax','cintura','abdomen','quadril'],bracoD:['bracoD','bracoCD'],bracoE:['bracoE','bracoCE'],antD:['antD','antE'],antE:['antD','antE'],coxaD:['coxaD','coxaE'],coxaE:['coxaD','coxaE'],pantD:['pantD','pantE'],pantE:['pantD','pantE']};
 
+/* um gráfico por parte do corpo, com todas as medições no tempo */
+const EVO=[['Ombro em volta',[['ombro','--ac']]],['Ombro pela frente',[['ombroFrente','--ac']]],['Tórax',[['torax','--ac']]],['Cintura',[['cintura','--ac']]],['Abdômen',[['abdomen','--ac']]],['Quadril',[['quadril','--ac']]],
+  ['Braço relaxado',[['bracoD','--ac','dir.'],['bracoE','--s2','esq.']]],['Braço contraído',[['bracoCD','--ac','dir.'],['bracoCE','--s2','esq.']]],['Antebraço',[['antD','--ac','dir.'],['antE','--s2','esq.']]],
+  ['Coxa',[['coxaD','--ac','dir.'],['coxaE','--s2','esq.']]],['Panturrilha',[['pantD','--ac','dir.'],['pantE','--s2','esq.']]]];
+function grafico(tit,ks){
+  const num=(m,k)=>m.v&&typeof m.v[k]==='number';
+  const pts=BO.ordena(meds).filter(m=>ks.some(([k])=>num(m,k)));
+  if(!pts.length)return '';
+  const tm=m=>new Date(m.data+'T12:00').getTime(),t0=tm(pts[0]),t1=tm(pts[pts.length-1]);
+  const vals=pts.flatMap(m=>ks.filter(([k])=>num(m,k)).map(([k])=>m.v[k]));
+  let lo=Math.floor(Math.min(...vals)-.5),hi=Math.ceil(Math.max(...vals)+.5);if(hi-lo<4){lo=Math.floor((lo+hi)/2-2);hi=lo+4}
+  const W=240,H=112,L=24,R=8,T=8,B=20,pw=W-L-R;
+  const X=m=>t1>t0?L+(tm(m)-t0)/(t1-t0)*pw:L+pw/2,Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const mid=Math.round((lo+hi)/2);
+  let g=[lo,mid,hi].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)" stroke-width="1"/><text x="${L-5}" y="${Y(v)+3.5}" text-anchor="end">${v}</text>`).join('');
+  g+=`<text x="${pts.length>1?L:L+pw/2}" y="${H-4}" text-anchor="${pts.length>1?'start':'middle'}">${esc(rot(pts[0]))}</text>`+(pts.length>1?`<text x="${W-R}" y="${H-4}" text-anchor="end">${esc(rot(pts[pts.length-1]))}</text>`:'');
+  g+=`<line class="cx" x1="0" x2="0" y1="${T}" y2="${H-B}"/>`;
+  ks.forEach(([k,c])=>{const ps=pts.filter(m=>num(m,k));
+    if(ps.length>1)g+=`<path d="${ps.map((m,i)=>(i?'L':'M')+X(m).toFixed(1)+' '+Y(m.v[k]).toFixed(1)).join('')}" fill="none" style="stroke:var(${c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    g+=ps.map(m=>`<circle cx="${X(m).toFixed(1)}" cy="${Y(m.v[k]).toFixed(1)}" r="4" style="fill:var(${c});stroke:var(--pan)" stroke-width="2"/>`).join('')});
+  /* faixa de toque em cada medição: mostra a data e os valores */
+  g+=pts.map((m,i)=>{const x=X(m),a=i?(x+X(pts[i-1]))/2:L-6,b=i<pts.length-1?(x+X(pts[i+1]))/2:W-R+6;
+    const tx=rot(m)+' · '+ks.filter(([k])=>num(m,k)).map(([k,,n])=>(n?n+' ':'')+n1(m.v[k])).join(' · ');
+    return `<rect x="${a.toFixed(1)}" y="0" width="${Math.max(1,b-a).toFixed(1)}" height="${H-B}" fill="transparent" data-tt="${esc(tx)}" data-x="${(x/W*100).toFixed(1)}"/>`}).join('');
+  const ult=ks.map(([k,c])=>{const ps=pts.filter(m=>num(m,k));return ps.length?`${ks.length>1?`<i style="background:var(${c})"></i>`:''}${n1(ps[ps.length-1].v[k])}`:''}).join('');
+  return `<div class="gf"><div class="t"><span>${esc(tit)}</span><b>${ult}</b></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tit)}: ${pts.length} medições">${g}</svg><div class="tt"></div></div>`;
+}
 function vCorpo(){
   const o=BO.ordena(meds),ult=o[o.length-1],ant=o[o.length-2];
   /* valor atual e diferença pra medição anterior que tem a mesma medida */
@@ -386,8 +427,9 @@ function vCorpo(){
     <form class="peso" id="fpeso"><input id="kg" inputmode="decimal" placeholder="Peso de hoje, em kg" aria-label="Peso de hoje em kg"><button type="submit">SALVAR</button></form>
     ${ps.length?`<ul class="lst" style="margin-top:8px">${ps.slice(0,4).map((p,i)=>{const dv=ps[i+1]?p.kg-ps[i+1].kg:0;return `<li><span>${dtxt(p.data)}/${p.data.slice(2,4)}</span><span>${n1(p.kg)} kg${dv?' '+dlt(dv):''}</span></li>`}).join('')}</ul>`:''}`;
   const cols=o.slice(-5),rows=BO.MED.filter(([k])=>cols.some(m=>m.v&&typeof m.v[k]==='number'));
-  const tb=`<h3>TODAS AS MEDIDAS<span>cm</span></h3><div class="scroll"><table class="tbl"><thead><tr><th>Medida</th>${cols.map(m=>`<th>${esc(rot(m))}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,l,dir])=>{let prev=null;return `<tr><td>${esc(l)}</td>${cols.map(m=>{const v=m.v&&m.v[k];if(typeof v!=='number')return '<td><small>-</small></td>';const dv=prev!=null?v-prev:0;prev=v;return `<td class="n">${n1(v)}${dv?`<small class="${cls(dir,dv)}">${dlt(dv)}</small>`:''}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div><p class="small">Verde é o lado bom da meta: subir em tudo, menos cintura e abdômen. 2024 e 2025 são do ano, sem mês. As medidas entram pela conversa com o Claude.</p>`;
-  return `<h3>EQUIPAMENTO<span>toque pra ver o histórico</span></h3>${gear}${hist}<div class="grid" style="margin-top:6px"><div><h3>MISSÕES DO CORPO</h3>${mq1}${mq2}</div><div><h3>PESO E MEDIÇÃO</h3>${peso}</div><div class="full">${tb}</div></div>`;
+  const tb=`<h3>TODAS AS MEDIDAS<span>cm</span></h3><div class="scroll"><table class="tbl"><thead><tr><th>Medida</th>${cols.map(m=>`<th>${esc(rot(m))}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,l,dir])=>{let prev=null;return `<tr><td>${esc(l)}</td>${cols.map(m=>{const v=m.v&&m.v[k];if(typeof v!=='number')return '<td><small>-</small></td>';const dv=prev!=null?v-prev:0;prev=v;return `<td class="n">${n1(v)}${dv?`<small class="${cls(dir,dv)}">${dlt(dv)}</small>`:''}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div><p class="small">Verde é o lado bom da meta: subir em tudo, menos cintura e abdômen. As de 2023 e 2024 são do mês, e a de 2025 é do ano, sem mês. As medidas entram pela conversa com o Claude.</p>`;
+  const evo=`<h3>EVOLUÇÃO<span class="lgd"><i style="background:var(--ac)"></i>direito<i style="background:var(--s2)"></i>esquerdo · cm</span></h3><div class="evo">${EVO.map(([t,ks])=>grafico(t,ks)).join('')}</div>`;
+  return `<h3>EQUIPAMENTO<span>toque pra ver o histórico</span></h3>${gear}${hist}<div class="grid" style="margin-top:6px"><div><h3>MISSÕES DO CORPO</h3>${mq1}${mq2}</div><div><h3>PESO E MEDIÇÃO</h3>${peso}</div><div class="full">${evo}</div><div class="full">${tb}</div></div>`;
 }
 
 /* ---------- Jogo ---------- */
@@ -452,7 +494,15 @@ async function salvaDia(fn){
   try{await db.doc('dias/'+sel).set(novo)}catch(e){erroTxt='Não salvou ('+(e&&e.code||'erro')+'). Tenta de novo.';hero()}
 }
 
+/* gráficos da Evolução: passar o dedo ou o mouse numa medição mostra a data e os valores */
+const mostraTT=r=>{const gf=r.closest('.gf'),tt=gf.querySelector('.tt'),cx=gf.querySelector('.cx'),svg=gf.querySelector('svg');
+  tt.textContent=r.dataset.tt;const x=+r.dataset.x;tt.style.left=Math.min(Math.max(x,32),68)+'%';const vx=x/100*svg.viewBox.baseVal.width;cx.setAttribute('x1',vx);cx.setAttribute('x2',vx);
+  document.querySelectorAll('.gf.on').forEach(o=>o!==gf&&o.classList.remove('on'));gf.classList.add('on')};
+document.addEventListener('pointerover',e=>{const r=e.target.closest('[data-tt]');if(r)mostraTT(r)});
+document.addEventListener('pointerout',e=>{const gf=e.target.closest('.gf');if(gf&&e.pointerType==='mouse'&&!gf.contains(e.relatedTarget))gf.classList.remove('on')});
 document.addEventListener('click',e=>{
+  const tq=e.target.closest('[data-tt]');
+  if(tq){mostraTT(tq);return}
   const c=e.target.closest('[data-chk]');
   if(c){const id=c.dataset.chk;salvaDia(d=>{const r=d.ref[id]||{};r.ok=!r.ok;if(!r.ok){delete r.itens;delete r.troca}d.ref[id]=r});return}
   const tp=e.target.closest('[data-tpo]');

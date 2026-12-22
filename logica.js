@@ -199,7 +199,7 @@
 
   /* Boneco: largura de cada parte cresce com a medida, com o exagero calibrado pra 1 cm aparecer */
   const REF = { ombro: 120, ombroFrente: 64, torax: 104, cintura: 86, quadril: 105, braco: 33.5, ant: 28, coxa: 64, pant: 40 };
-  const fator = (v, ref, e) => v ? 1 + (e || 3) * (v / ref - 1) : 1; /* tronco com exagero 2, braços e pernas com 3 */
+  const fator = (v, ref) => v ? v / ref : 1; /* largura proporcional aos centímetros, sem exagero */
 
   /* Junta as medidas mais recentes de cada chave até a medição dada (valores que faltam vêm da anterior) */
   function corpoEm(meds, ate) {
