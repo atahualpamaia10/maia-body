@@ -127,7 +127,7 @@ dialog.login::backdrop{background:var(--bg)}
 .login button{width:100%;margin-top:6px;border:0;background:var(--ac);color:var(--onac);font:700 14px Oxanium,sans-serif;min-height:44px;cursor:pointer}
 .login .erro{color:var(--redT);margin:4px 0 0}
 .login .erro:empty{display:none}
-/* Jogo */
+/* Rewards */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:420px}
 .cal span{font:600 12px Oxanium,sans-serif;color:var(--faint);text-align:center}
 .cal b{aspect-ratio:1;display:grid;place-items:center;font:600 12px Oxanium,sans-serif;background:var(--pan);color:var(--faint)}
@@ -140,6 +140,38 @@ dialog.login::backdrop{background:var(--bg)}
 .tro b{display:block;font-weight:600;color:var(--ink);font-size:11.5px}
 .tro .off b{color:var(--faint)}
 .tro small{display:block;font:600 11.5px Oxanium,sans-serif;color:var(--faint);margin-top:2px}
+.tro .novo svg{animation:rwBrilho 1.4s ease-in-out 3}
+.tro .novo small{color:var(--acT)}
+.tro em{display:inline-block;font:700 10px Oxanium,sans-serif;font-style:normal;letter-spacing:.08em;background:#e5484d;color:#fff;border-radius:8px;padding:1px 6px;margin-bottom:3px}
+@keyframes rwBrilho{50%{transform:scale(1.15);filter:drop-shadow(0 0 10px var(--ac))}}
+/* Troféu novo: a tela de conquista */
+.rw-ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(6,10,20,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden;animation:rwFade .25s ease-out}
+.rw-box{position:relative;width:min(340px,100%);background:var(--pan);border:1px solid var(--line2);border-radius:20px;padding:26px 20px 16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:rwPop .55s cubic-bezier(.2,1.4,.4,1) both}
+.rw-cup{position:relative;width:128px;height:128px;margin:0 auto 12px}
+.rw-cup>svg{position:relative;width:100%;height:100%;animation:rwCup .9s cubic-bezier(.2,1.6,.4,1) .15s both}
+.rw-cup .rw-n{position:absolute;left:0;right:0;top:36px;font:800 26px Oxanium,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);animation:rwCup .9s cubic-bezier(.2,1.6,.4,1) .15s both}
+.rw-raios{position:absolute;inset:-56px;border-radius:50%;background:repeating-conic-gradient(var(--rc) 0 7deg,transparent 7deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%);opacity:.45;animation:rwGira 9s linear infinite,rwFade .6s ease-out .2s both}
+.rw-luz{position:absolute;inset:-24px;border-radius:50%;background:radial-gradient(circle,var(--rc) 0,transparent 65%);opacity:.5;animation:rwPulsa 1.8s ease-in-out infinite}
+.rw-box small{display:block;font:700 12px Oxanium,sans-serif;letter-spacing:.16em;color:var(--acT)}
+.rw-box h2{margin:4px 0 2px;font:800 25px/1.15 Oxanium,sans-serif;color:var(--ink)}
+.rw-box p{margin:0;color:var(--mute);font-size:13px}
+.rw-mais{display:grid;gap:6px;margin:14px 0 0;padding:10px 0 0;border-top:1px dashed var(--line)}
+.rw-mais div{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;text-align:left}
+.rw-mais svg{width:22px;height:22px;flex:none}
+.rw-bt{display:grid;gap:4px;margin-top:16px}
+.rw-bt button{border:0;border-radius:10px;min-height:44px;cursor:pointer;font:700 14px Oxanium,sans-serif;letter-spacing:.06em}
+.rw-bt .ir{background:var(--ac);color:var(--onac)}
+.rw-bt .fx{background:none;color:var(--mute);font-weight:600}
+.rw-cf{position:absolute;inset:0;pointer-events:none;z-index:2}
+.rw-cf i{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;animation:rwCai var(--t) cubic-bezier(.3,.2,.6,1) var(--d) forwards}
+@keyframes rwFade{from{opacity:0}}
+@keyframes rwPop{from{opacity:0;transform:translateY(24px) scale(.85)}}
+@keyframes rwCup{0%{opacity:0;transform:scale(.2) rotate(-14deg)}60%{opacity:1}}
+@keyframes rwGira{to{transform:rotate(360deg)}}
+@keyframes rwPulsa{50%{opacity:.25;transform:scale(1.08)}}
+@keyframes rwCai{to{transform:translate3d(var(--x),112vh,0) rotate(var(--r))}}
+.bdg{position:absolute;top:1px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px Oxanium,sans-serif;text-align:center}
+.bdg:empty{display:none}
 /* Home */
 .card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
 .card h3{margin:0 0 10px}
@@ -204,7 +236,7 @@ a.qn{text-decoration:none;color:inherit}
 /* abas */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--deep);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left,0px))}
 nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-nav.tabs a{display:grid;justify-items:center;gap:3px;padding:7px 0;text-decoration:none;color:var(--tab);font:600 12.5px Oxanium,sans-serif}
+nav.tabs a{position:relative;display:grid;justify-items:center;gap:3px;padding:7px 0;text-decoration:none;color:var(--tab);font:600 12.5px Oxanium,sans-serif}
 nav.tabs a svg{width:22px;height:22px}
 nav.tabs a.on{color:var(--acT);background:var(--pan)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -253,7 +285,7 @@ nav.tabs a.on{color:var(--acT);background:var(--pan)}
 .exd .gf{margin-bottom:8px}
 .nt li span:first-child{color:var(--mute);flex:none}
 .nt li span:last-child{font:400 13px Sora,sans-serif!important;color:var(--ink)!important;white-space:normal!important;text-align:right}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.rw-cf{display:none}.rw-box,.rw-cup>svg,.rw-cup .rw-n,.rw-raios,.rw-luz,.tro .novo svg{animation:none}}
 </style>
 </head>
 <body>
@@ -274,7 +306,7 @@ nav.tabs a.on{color:var(--acT);background:var(--pan)}
   <a href="#hoje"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M3 3h7v7H3zM12 3h7v7h-7zM3 12h7v7H3zM12 12h7v7h-7z"/></svg>Hoje</a>
   <a href="#treino"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M3 7h2.5v8H3zM6.5 5h3v12h-3zM12.5 5h3v12h-3zM16.5 7H19v8h-2.5zM9.5 10h3v2h-3zM1 9.5h2v3H1zM19 9.5h2v3h-2z"/></svg>Treino</a>
   <a href="#corpo"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><circle cx="11" cy="4" r="3"/><path d="M5 8h12l-2 6h-2l-1 7h-2l-1-7H7z"/></svg>Corpo</a>
-  <a href="#jogo"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M11 1l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L11 16.2l-6.1 3.4 1.4-6.8L1.2 8.1l6.9-.8z"/></svg>Jogo</a>
+  <a href="#rewards"><svg viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M11 1l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L11 16.2l-6.1 3.4 1.4-6.8L1.2 8.1l6.9-.8z"/></svg>Rewards<span class="bdg" id="bdg"></span></a>
 </div></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -310,12 +342,13 @@ const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 /* Estado */
 let db=null,ok=false,exemplo=false;
 let perfil=null,plano=null,dias={},meds=[],pesos=[],treino={},exs={},cfgTreino=null;
+let rw=null,rwOk=false,novosTela=[],rwTimer=null;
 let trModo='semana',trOff=0,exAberto=null;
 let sel=hojeISO(),aberta=null,parte='bracoD',calOff=0,erroTxt='',tpAberto=false;
 
 /* Dados de exemplo: só com ?exemplo no endereço (pra conferir a tela), nunca são salvos */
 function carregaExemplo(){
-  exemplo=true;ok=true;
+  exemplo=true;ok=true;rw={anim:[],vistos:[]};rwOk=true;
   perfil={altura:193,idade:35,fa:1.2,peso:89,kcal:2437,p:194,c:260,g:69};
   plano={refeicoes:[
     {id:'r09',hora:'9h',nome:'Café da manhã',itens:[{n:'5 ovos',p:30,c:0,g:25},{n:'10 g de azeite',p:0,c:0,g:9},{n:'200 g de frutas',p:0,c:25,g:0}]},
@@ -353,8 +386,8 @@ function carregaExemplo(){
 
 const meta=()=>({kcal:+perfil.kcal||0,p:+perfil.p||0,c:+perfil.c||0,g:+perfil.g||0});
 const pronto=()=>ok&&perfil&&plano;
-const st=()=>({dias,plano,meta:meta(),meds,pesos});
-const tab=()=>({'#hoje':'hoje','#treino':'treino','#corpo':'corpo','#jogo':'jogo'}[location.hash]||'home');
+const st=()=>({dias,plano,meta:meta(),meds,pesos,treino,exs,metas:metasTr()});
+const tab=()=>({'#hoje':'hoje','#treino':'treino','#corpo':'corpo','#rewards':'rewards'}[location.hash]||'home');
 const rot=m=>m.rotulo||dtxt(m.data)+'/'+m.data.slice(2,4);
 const dlt=v=>(v>0?'+':'-')+n1(Math.abs(v));
 const cls=(dir,dv)=>!dv||!dir?'':(dir*dv>0?'up':'dn');
@@ -365,7 +398,7 @@ function hero(){
   [...$('tabs').children].forEach(a=>a.classList.toggle('on',a.hash==='#'+tab()));
   if(!pronto()){$('hero').innerHTML='';return}
   const N=BO.nivel(BO.conquistas(st())),prox=BO.NIVEIS[N.i+1];
-  $('hero').innerHTML=`<div class="hero"><a href="#jogo" class="ic" aria-label="Troféus">${CUP(N.i)}<span>${N.i+1}</span></a><div><a href="#home" class="name">Maia</a><div class="cls">Nível ${N.nome} · ${N.todos} de ${N.de} troféus</div>${pb(N.pct)}<div class="bt"><span>${N.fim?'todos os troféus':N.feitos+' de '+N.total+' do '+N.nome}</span><span>${prox?'depois: '+prox:'último nível'}</span></div></div>
+  $('hero').innerHTML=`<div class="hero"><a href="#rewards" class="ic" aria-label="Rewards">${CUP(N.i)}<span>${N.i+1}</span></a><div><a href="#home" class="name">Maia</a><div class="cls">Nível ${N.nome} · ${N.todos} de ${N.de} troféus</div>${pb(N.pct)}<div class="bt"><span>${N.fim?'todos os troféus':N.feitos+' de '+N.total+' do '+N.nome}</span><span>${prox?'depois: '+prox:'último nível'}</span></div></div>
     <button class="rb tema" id="tema" aria-label="${escuro()?'Modo claro':'Modo escuro'}">${escuro()?SUN:MOON}</button></div>`;
 }
 
@@ -550,8 +583,8 @@ function vTreino(){
   return `<div class="hcols"><div>${cMus}</div><div>${cSug}${cEx}${cNt}</div></div>`;
 }
 
-/* ---------- Jogo ---------- */
-function vJogo(){
+/* ---------- Rewards: níveis, calendário, troféus e recordes ---------- */
+function vRewards(){
   const s=st(),cq=BO.conquistas(s),N=BO.nivel(cq),m=meta();
   const nv=`<div><h3>NÍVEIS<span>${N.todos} de ${N.de} troféus</span></h3>${BO.NIVEIS.map((nome,i)=>{const l=cq.filter(c=>c.nivel===i),f=l.filter(c=>c.ok).length;return `<div class="niv"><span${f?'':' style="opacity:.3"'}>${CUP(i)}</span><div><b>${nome}</b>${i===N.i&&!N.fim?' <small style="color:var(--acT)">· nível atual</small>':''}${pb(f/l.length*100)}</div><em>${f} de ${l.length}</em></div>`}).join('')}<p class="small">Sobe de nível quando ganha todos os troféus do nível.</p></div>`;
   const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+calOff);
@@ -560,7 +593,7 @@ function vJogo(){
   let fech=0;
   for(let d=1;d<=nd;d++){const k=BO.iso(new Date(y,mo,d)),dd=dias[k],f=dd&&BO.fechado(dd,plano,m),p=dd&&BO.marcadas(dd,plano)>0;if(f)fech++;cells+=`<b class="${k>h?'fu':f?'f':p?'p':''}${k===h?' h':''}">${d}</b>`}
   const cal=`<div><h3>${MS[mo].toUpperCase()} ${y}<span class="calh"><button class="rb" id="cprev" aria-label="Mês anterior">&lt;</button><button class="rb" id="cnext" aria-label="Próximo mês" ${calOff>=0?'disabled':''}>&gt;</button></span></h3><div class="cal">${cells}</div><p class="small">${fech} ${fech===1?'dia fechado':'dias fechados'}. Azul é dia fechado; azul-escuro, dia com alguma refeição marcada.</p></div>`;
-  const tro=BO.NIVEIS.map((nome,i)=>{const l=cq.filter(c=>c.nivel===i);return `<div class="full"><h3>${nome.toUpperCase()}<span>${l.filter(c=>c.ok).length} de ${l.length}</span></h3><div class="tro">${l.map(c=>`<div class="${c.ok?'':'off'}">${CUP(i)}<b>${esc(c.nome)}</b><small>${c.ok?'conquistado':esc(c.prog)}</small></div>`).join('')}</div></div>`}).join('');
+  const tro=BO.NIVEIS.map((nome,i)=>{const l=cq.filter(c=>c.nivel===i);return `<div class="full"><h3>${nome.toUpperCase()}<span>${l.filter(c=>c.ok).length} de ${l.length}</span></h3><div class="tro">${l.map(c=>`<div class="${c.ok?(novosTela.includes(c.id)?'novo':''):'off'}">${novosTela.includes(c.id)?'<em>NOVO</em>':''}${CUP(i)}<b>${esc(c.nome)}</b><small>${c.ok?'conquistado':esc(c.prog)}</small></div>`).join('')}</div></div>`}).join('');
   const rec=BO.recordes(meds);
   const rc=`<div class="full"><h3>RECORDES<span>o maior; em cintura e abdômen, o menor</span></h3><div class="scroll"><table class="tbl"><thead><tr><th>Medida</th><th>Recorde</th><th>Quando</th></tr></thead><tbody>${BO.MED.filter(([k])=>rec[k]).map(([k,l])=>{const r=String(rec[k].rotulo);return `<tr><td>${esc(l)}</td><td class="n">${n1(rec[k].v)}</td><td>${esc(r.length===10?dtxt(r)+'/'+r.slice(2,4):r)}</td></tr>`}).join('')}</tbody></table></div></div>`;
   return `<div class="grid">${nv}${cal}${tro}${rc}</div>`;
@@ -590,8 +623,44 @@ function vHome(){
   const cAt=`<div class="card"><h3>ATIVIDADES<span>desde o começo</span></h3><div class="atv">${linhaAt('Treinos',tipos,at.treinos)}${linhaAt('Alongamentos','',at.along)}${linhaAt('Meditações','',at.medit)}</div></div>`;
   const N=BO.nivel(BO.conquistas(st()));
   const cTr=`<div class="card"><h3>TROFÉUS DO NÍVEL ${N.nome.toUpperCase()}<span>${N.feitos} de ${N.total}</span></h3><div class="trs">${N.trofeus.map(c=>`<div class="${c.ok?'on':'off'}">${CUP(N.i)}<span>${esc(c.nome)}</span>${c.ok?'':c.prog?`<em>${esc(c.prog)}</em>`:''}</div>`).join('')}</div></div>`;
-  const como=`<details class="ref"><summary>COMO O APP FUNCIONA</summary><ul class="como"><li><b>Hoje</b>: as quatro refeições do plano. Marca quando comer, ou toca no nome pra ver os itens. Comeu outra coisa: me conta e eu ajusto. O dia fecha com as quatro refeições, calorias entre 90% e 110% da meta e proteína a partir de 90%.</li><li><b>Atividades</b>: treino (com o tipo), alongamento e meditação têm o seu check. Não entram no dia fechado, então dia de descanso não quebra a sequência. Cada 5, 10, 25, 50 e 100 vira troféu.</li><li><b>Treino</b>: me conta os exercícios com carga e repetições ("supino 30 kg: 10, 10, 9, 8"), na hora ou colando as anotações depois. A aba mostra as séries de cada músculo na semana e no mês, quanto falta pra faixa de 10 a 20, os músculos pra treinar e quando subir a carga de cada exercício. Dor, limite e sensação que tu contar ficam nas anotações.</li><li><b>Corpo</b>: o boneco muda de forma com as tuas medidas. A missão principal é o shape (volta do ombro ÷ cintura) chegar em 1,618; a outra é o braço contraído chegar em 40.</li><li><b>Troféus</b>: 35, em cinco níveis (Começo, Ritmo, Disciplina, Elite, Lenda). O nível sobe quando tu ganha todos os troféus dele. O Jogo mostra o calendário, todos os troféus e os recordes.</li><li><b>Comigo</b>: me fala "comi X", "pesei Y", "treinei", "alonguei", "meditei" ou manda as medidas, e eu lanço aqui.</li></ul></details>`;
+  const como=`<details class="ref"><summary>COMO O APP FUNCIONA</summary><ul class="como"><li><b>Hoje</b>: as quatro refeições do plano. Marca quando comer, ou toca no nome pra ver os itens. Comeu outra coisa: me conta e eu ajusto. O dia fecha com as quatro refeições, calorias entre 90% e 110% da meta e proteína a partir de 90%.</li><li><b>Atividades</b>: treino (com o tipo), alongamento e meditação têm o seu check. Não entram no dia fechado, então dia de descanso não quebra a sequência. Cada 5, 10, 25, 50 e 100 vira troféu.</li><li><b>Treino</b>: me conta os exercícios com carga e repetições ("supino 30 kg: 10, 10, 9, 8"), na hora ou colando as anotações depois. A aba mostra as séries de cada músculo na semana e no mês, quanto falta pra faixa de 10 a 20, os músculos pra treinar e quando subir a carga de cada exercício. Dor, limite e sensação que tu contar ficam nas anotações.</li><li><b>Corpo</b>: o boneco muda de forma com as tuas medidas. A missão principal é o shape (volta do ombro ÷ cintura) chegar em 1,618; a outra é o braço contraído chegar em 40.</li><li><b>Troféus</b>: 47, em cinco níveis (Começo, Ritmo, Disciplina, Elite, Lenda). O nível sobe quando tu ganha todos os troféus dele. O shape e o braço contraído sobem em escadinha, um degrau por nível, e a musculação conta as semanas completas e os aumentos de carga. Troféu novo abre a tela de conquista, e a bolinha no Rewards fica até tu abrir a aba. O Rewards mostra o calendário, todos os troféus e os recordes.</li><li><b>Comigo</b>: me fala "comi X", "pesei Y", "treinei", "alonguei", "meditei" ou manda as medidas, e eu lanço aqui.</li></ul></details>`;
   return `<div class="hcols"><div>${cHoje}${c7}</div><div>${cAt}${cTr}</div></div>${como}`;
+}
+
+/* Troféu novo: abre a tela de conquista uma vez (anim) e deixa a bolinha no Rewards até abrir a aba (vistos).
+   Fica no banco, então o que foi visto no iPhone não aparece de novo no Mac. */
+function salvaRw(){if(exemplo||!db)return;db.doc('config/rewards').set(rw).catch(()=>{})}
+function confere(){
+  if(!pronto()||!rwOk)return;
+  const cq=BO.conquistas(st()),ganhos=cq.filter(c=>c.ok).map(c=>c.id);
+  rw.anim=rw.anim||[];rw.vistos=rw.vistos||[];
+  if(tab()==='rewards'){const nv=ganhos.filter(id=>!rw.vistos.includes(id));if(nv.length){novosTela=novosTela.concat(nv);rw.vistos=ganhos.slice();salvaRw();render();return}}
+  $('bdg').textContent=ganhos.filter(id=>!rw.vistos.includes(id)).length||'';
+  const novos=cq.filter(c=>c.ok&&!rw.anim.includes(c.id));
+  if(novos.length&&!document.querySelector('.rw-ov')){
+    const antes=BO.nivel(cq.map(c=>novos.includes(c)?Object.assign({},c,{ok:false}):c)),agora=BO.nivel(cq);
+    celebra(novos,agora.i>antes.i?agora:null);
+    rw.anim=Array.from(new Set(rw.anim.concat(ganhos)));salvaRw();
+  }
+}
+function celebra(novos,subiu){
+  novos=novos.slice().sort((a,b)=>b.nivel-a.nivel);
+  const top=novos[0],nv=subiu?subiu.i:top.nivel,cor=COR[nv][0];
+  const cf=Array.from({length:70},(_,i)=>{const cs=[COR[0][0],COR[1][0],COR[2][0],COR[3][0],COR[4][0],'#fff'];
+    return `<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cs[i%cs.length]};--x:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*900-450).toFixed(0)}deg;--t:${(2.2+Math.random()*1.6).toFixed(2)}s;--d:${(Math.random()*.5).toFixed(2)}s"></i>`}).join('');
+  const lista=subiu?novos:novos.slice(1);
+  const mais=lista.length?`<div class="rw-mais">${lista.map(c=>`<div>${CUP(c.nivel)}<span>${esc(c.nome)}</span></div>`).join('')}</div>`:'';
+  const d=document.createElement('div');
+  d.className='rw-ov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.setAttribute('aria-label',subiu?'Subiu de nível':'Troféu conquistado');
+  d.innerHTML=`<div class="rw-cf">${cf}</div><div class="rw-box"><div class="rw-cup" style="--rc:${cor}"><div class="rw-raios"></div><div class="rw-luz"></div>${CUP(nv)}${subiu?`<span class="rw-n">${nv+1}</span>`:''}</div>
+    <small>${subiu?'SUBIU DE NÍVEL':novos.length>1?novos.length+' TROFÉUS CONQUISTADOS':'TROFÉU CONQUISTADO'}</small>
+    <h2>${subiu?'Nível '+esc(subiu.nome):esc(top.nome)}</h2><p>${subiu?(subiu.fim?'todos os troféus':subiu.total+' troféus novos pra buscar'):'nível '+esc(BO.NIVEIS[top.nivel])}</p>${mais}
+    <div class="rw-bt"><button class="ir">VER NO REWARDS</button><button class="fx">Fechar</button></div></div>`;
+  const fecha=()=>d.remove();
+  d.addEventListener('click',e=>{if(e.target.closest('.ir')){fecha();location.hash='rewards';return}if(e.target.closest('.fx')||!e.target.closest('.rw-box'))fecha()});
+  const esc1=e=>{if(e.key==='Escape'){fecha();removeEventListener('keydown',esc1)}};addEventListener('keydown',esc1);
+  document.body.appendChild(d);d.querySelector('.ir').focus({preventScroll:true});
 }
 
 function render(){
@@ -600,7 +669,8 @@ function render(){
   if(!pronto()){v.innerHTML=`<p class="note">${ok?'O plano ainda não foi carregado no banco.':'Carregando…'}</p>`;return}
   const t=tab(),y=scrollY;
   if(t==='home')sel=hojeISO();
-  v.innerHTML=t==='home'?vHome():t==='treino'?vTreino():t==='corpo'?vCorpo():t==='jogo'?vJogo():vHoje();
+  clearTimeout(rwTimer);rwTimer=setTimeout(confere,0);
+  v.innerHTML=t==='home'?vHome():t==='treino'?vTreino():t==='corpo'?vCorpo():t==='rewards'?vRewards():vHoje();
   scrollTo(0,y);
 }
 
@@ -655,7 +725,7 @@ document.addEventListener('submit',async e=>{
   if(exemplo||!db)return;
   try{await db.doc('pesos/'+h).set({data:h,kg})}catch(err){erroTxt='Não salvou o peso ('+(err&&err.code||'erro')+').';hero()}
 });
-addEventListener('hashchange',()=>{tpAberto=false;render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{tpAberto=false;if(tab()!=='rewards')novosTela=[];render();scrollTo(0,0)});
 /* Ao abrir, sempre a Home, mesmo que o link venha com a aba de antes */
 if(location.hash&&location.hash!=='#home')location.hash='home';
 
@@ -689,6 +759,7 @@ function pedeLogin(){
   db.collection('treino').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());treino=o;render()},fail);
   db.collection('exercicios').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());exs=o;render()},fail);
   db.doc('config/treino').onSnapshot(s=>{cfgTreino=s.exists?s.data():null;render()},fail);
+  db.doc('config/rewards').onSnapshot(s=>{rw=s.exists?s.data():{anim:[],vistos:[]};rwOk=true;render()},fail);
 })();
 /* Voltou pro app (ex.: depois de lançar comida pelo Claude): puxa de novo */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&db)Banco.recarrega()});
