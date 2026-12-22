@@ -144,32 +144,62 @@ dialog.login::backdrop{background:var(--bg)}
 .tro .novo small{color:var(--acT)}
 .tro em{display:inline-block;font:700 10px Oxanium,sans-serif;font-style:normal;letter-spacing:.08em;background:#e5484d;color:#fff;border-radius:8px;padding:1px 6px;margin-bottom:3px}
 @keyframes rwBrilho{50%{transform:scale(1.15);filter:drop-shadow(0 0 10px var(--ac))}}
-/* Troféu novo: a tela de conquista */
-.rw-ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(6,10,20,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden;animation:rwFade .25s ease-out}
-.rw-box{position:relative;width:min(340px,100%);background:var(--pan);border:1px solid var(--line2);border-radius:20px;padding:26px 20px 16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:rwPop .55s cubic-bezier(.2,1.4,.4,1) both}
-.rw-cup{position:relative;width:128px;height:128px;margin:0 auto 12px}
-.rw-cup>svg{position:relative;width:100%;height:100%;animation:rwCup .9s cubic-bezier(.2,1.6,.4,1) .15s both}
-.rw-cup .rw-n{position:absolute;left:0;right:0;top:36px;font:800 26px Oxanium,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);animation:rwCup .9s cubic-bezier(.2,1.6,.4,1) .15s both}
-.rw-raios{position:absolute;inset:-56px;border-radius:50%;background:repeating-conic-gradient(var(--rc) 0 7deg,transparent 7deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%);opacity:.45;animation:rwGira 9s linear infinite,rwFade .6s ease-out .2s both}
-.rw-luz{position:absolute;inset:-24px;border-radius:50%;background:radial-gradient(circle,var(--rc) 0,transparent 65%);opacity:.5;animation:rwPulsa 1.8s ease-in-out infinite}
-.rw-box small{display:block;font:700 12px Oxanium,sans-serif;letter-spacing:.16em;color:var(--acT)}
-.rw-box h2{margin:4px 0 2px;font:800 25px/1.15 Oxanium,sans-serif;color:var(--ink)}
-.rw-box p{margin:0;color:var(--mute);font-size:13px}
-.rw-mais{display:grid;gap:6px;margin:14px 0 0;padding:10px 0 0;border-top:1px dashed var(--line)}
-.rw-mais div{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;text-align:left}
-.rw-mais svg{width:22px;height:22px;flex:none}
-.rw-bt{display:grid;gap:4px;margin-top:16px}
-.rw-bt button{border:0;border-radius:10px;min-height:44px;cursor:pointer;font:700 14px Oxanium,sans-serif;letter-spacing:.06em}
-.rw-bt .ir{background:var(--ac);color:var(--onac)}
-.rw-bt .fx{background:none;color:var(--mute);font-weight:600}
-.rw-cf{position:absolute;inset:0;pointer-events:none;z-index:2}
-.rw-cf i{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;animation:rwCai var(--t) cubic-bezier(.3,.2,.6,1) var(--d) forwards}
-@keyframes rwFade{from{opacity:0}}
-@keyframes rwPop{from{opacity:0;transform:translateY(24px) scale(.85)}}
-@keyframes rwCup{0%{opacity:0;transform:scale(.2) rotate(-14deg)}60%{opacity:1}}
-@keyframes rwGira{to{transform:rotate(360deg)}}
-@keyframes rwPulsa{50%{opacity:.25;transform:scale(1.08)}}
-@keyframes rwCai{to{transform:translate3d(var(--x),112vh,0) rotate(var(--r))}}
+/* Troféu novo: o troféu é fundido na hora. O contorno se desenha, o metal do nível enche o molde com faíscas,
+   clarão, o nome cai letra por letra e a placa gravada traz uma frase sorteada. Sempre escuro, nos dois temas. */
+.fx{position:fixed;inset:0;z-index:20;overflow:hidden;display:grid;place-items:center;color:#e8edf7;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px calc(env(safe-area-inset-bottom,0px) + 24px);
+  background:radial-gradient(ellipse 70% 45% at 50% 38%,color-mix(in srgb,var(--m3) 26%,transparent),transparent 70%),#0a0f1c;animation:fxFade .35s ease-out both}
+.fx::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.55))}
+.fx-palco{position:relative;z-index:1;width:min(360px,100%);display:grid;justify-items:center;text-align:center}
+.fx-fila{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:20px;right:20px;z-index:2;display:flex;gap:5px;max-width:420px;margin:0 auto}
+.fx-fila i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.fx-fila i.ja{background:rgba(255,255,255,.75)}
+.fx-fila i.ag::after{content:"";display:block;height:100%;background:var(--m2);animation:fxEnche 3.6s linear both}
+.fx-selo{font:700 12px Oxanium,sans-serif;letter-spacing:.32em;color:var(--m2);text-transform:uppercase;animation:fxSobe .5s ease-out .1s both}
+.fx-selo b{color:#e8edf7;font-weight:700}
+.fx-forja{position:relative;width:clamp(150px,44vw,200px);aspect-ratio:120/140;margin:18px 0 8px}
+.fx-boia{width:100%;height:100%;animation:fxBoia 3.4s ease-in-out 3.6s infinite}
+.fx-forja svg{display:block;width:100%;height:100%;overflow:visible;animation:fxClarao .8s ease-out 2.3s both}
+.fx-contorno{stroke-dasharray:1;stroke-dashoffset:1;animation:fxRisca .95s ease-in-out .3s forwards,fxEscurece .6s ease-out 2.35s forwards}
+.fx-metal{transform:translateY(140px);animation:fxMetal 1.45s cubic-bezier(.45,.05,.4,1) .95s forwards}
+.fx-onda{animation:fxOnda .8s linear infinite}
+.fx-reflexo,.fx-numero{opacity:0;animation:fxAparece .6s ease-out 2.45s forwards}
+.fx-brilho{transform:translateX(-50px) skewX(-18deg);animation:fxBrilho 4.2s ease-in-out 3.6s infinite}
+.fx-brasas{position:absolute;inset:0;pointer-events:none}
+.fx-brasas i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff3d4;box-shadow:0 0 6px 1px var(--m2);opacity:0;animation:fxBrasa var(--t) ease-out var(--d) both}
+.fx-nome{margin:6px 0 0;font:800 clamp(30px,9.5vw,50px)/1.05 Oxanium,sans-serif;letter-spacing:-.01em;text-transform:uppercase}
+.fx-nome b{display:inline-block;white-space:nowrap;font-weight:inherit}
+.fx-nome span{display:inline-block;background:linear-gradient(180deg,var(--m1) 10%,var(--m2) 55%,var(--m3) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxCai .55s cubic-bezier(.3,1.6,.5,1) calc(2.5s + var(--i) * .045s) both}
+.fx-placa{position:relative;margin-top:22px;width:min(330px,100%);padding:15px 26px 13px;border-radius:5px;background:linear-gradient(180deg,var(--m2),var(--m3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.28),inset 0 0 0 1px rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.5);
+  clip-path:inset(0 50% 0 50% round 5px);animation:fxPlaca .55s cubic-bezier(.6,0,.2,1) 3s forwards}
+.fx-placa::before,.fx-placa::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.7),var(--m4) 70%)}
+.fx-placa::before{left:9px}.fx-placa::after{right:9px}
+.fx-placa p,.fx-placa em,.fx-placa small{display:block;margin:0;color:var(--m4);text-shadow:0 1px 0 rgba(255,255,255,.4);opacity:0;animation:fxAparece .5s ease-out 3.35s forwards}
+.fx-placa p{font:600 15px/1.35 Sora,sans-serif;text-wrap:balance}
+.fx-placa em{font:600 12px Sora,sans-serif;font-style:normal;margin-top:5px;opacity:0;animation-delay:3.45s}
+.fx-placa small{margin-top:8px;font:700 10.5px Oxanium,sans-serif;letter-spacing:.24em;animation-delay:3.5s}
+.fx-vagas{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:16px;max-width:300px}
+.fx-vagas svg{width:18px;height:21px;opacity:0;animation:fxVaga .4s ease-out calc(3.6s + var(--i) * .06s) forwards}
+.fx-acoes{display:grid;gap:4px;width:min(330px,100%);margin-top:24px;animation:fxSobe .5s ease-out 3.75s both}
+.fx-acoes button{border:0;border-radius:10px;min-height:46px;cursor:pointer;font:700 14px Oxanium,sans-serif;letter-spacing:.08em}
+.fx-acoes .ir{background:#5b8ff0;color:#0c1220}
+.fx-acoes .sai{background:none;color:#9daac6;font-weight:600;letter-spacing:.04em}
+.fx-pula .a,.fx-pula .a span,.fx-pula .a::after{animation-delay:0s!important;animation-duration:.01s!important}
+@keyframes fxFade{from{opacity:0}}
+@keyframes fxSobe{from{opacity:0;transform:translateY(12px)}}
+@keyframes fxAparece{to{opacity:1}}
+@keyframes fxEnche{from{width:0}to{width:100%}}
+@keyframes fxRisca{to{stroke-dashoffset:0}}
+@keyframes fxEscurece{to{stroke:var(--m4);stroke-width:1.2}}
+@keyframes fxMetal{to{transform:translateY(4px)}}
+@keyframes fxOnda{to{transform:translateX(-20px)}}
+@keyframes fxClarao{0%{filter:brightness(1) drop-shadow(0 0 0 transparent)}25%{filter:brightness(2.1) drop-shadow(0 0 34px var(--m2))}100%{filter:brightness(1) drop-shadow(0 0 16px color-mix(in srgb,var(--m2) 45%,transparent))}}
+@keyframes fxBrilho{0%{transform:translateX(-50px) skewX(-18deg)}30%,100%{transform:translateX(150px) skewX(-18deg)}}
+@keyframes fxBoia{50%{transform:translateY(-6px)}}
+@keyframes fxBrasa{0%{opacity:0;transform:translate(0,0) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
+@keyframes fxCai{0%{opacity:0;transform:translateY(-38px) scale(1.9)}60%{opacity:1;transform:translateY(3px) scale(.95)}100%{transform:none}}
+@keyframes fxPlaca{to{clip-path:inset(0 0 0 0 round 5px)}}
+@keyframes fxVaga{from{opacity:0;transform:scale(.4)}to{opacity:.55}}
 .bdg{position:absolute;top:1px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px Oxanium,sans-serif;text-align:center}
 .bdg:empty{display:none}
 /* Home */
@@ -286,7 +316,7 @@ nav.tabs a.on{color:var(--acT);background:var(--pan)}
 .exd .gf{margin-bottom:8px}
 .nt li span:first-child{color:var(--mute);flex:none}
 .nt li span:last-child{font:400 13px Sora,sans-serif!important;color:var(--ink)!important;white-space:normal!important;text-align:right}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.rw-cf{display:none}.rw-box,.rw-cup>svg,.rw-cup .rw-n,.rw-raios,.rw-luz,.tro .novo svg{animation:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.tro .novo svg{animation:none}.fx,.fx *,.fx *::after{animation-delay:0s!important;animation-duration:.01s!important;animation-iteration-count:1!important}.fx-brasas{display:none}}
 </style>
 </head>
 <body>
@@ -343,13 +373,14 @@ const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 /* Estado */
 let db=null,ok=false,exemplo=false;
 let perfil=null,plano=null,dias={},meds=[],pesos=[],treino={},exs={},cfgTreino=null;
-let rw=null,rwOk=false,novosTela=[],rwTimer=null;
+let rw=null,rwOk=false,novosTela=[],rwTimer=null,frases=[];
 let trModo='semana',trOff=0,exAberto=null;
 let sel=hojeISO(),aberta=null,parte='bracoD',calOff=0,erroTxt='',tpAberto=false;
 
 /* Dados de exemplo: só com ?exemplo no endereço (pra conferir a tela), nunca são salvos */
 function carregaExemplo(){
   exemplo=true;ok=true;rw={anim:[],vistos:[]};rwOk=true;
+  frases=[{t:'Campeonato se ganha em jogo feio em fevereiro.'},{t:'The last three or four reps is what makes the muscle grow.',a:'Arnold Schwarzenegger, Pumping Iron (1977)'},{t:'Esse troféu ninguém te deu. Tu foi buscar.'}];
   perfil={altura:193,idade:35,fa:1.2,peso:89,kcal:2437,p:194,c:260,g:69};
   plano={refeicoes:[
     {id:'r09',hora:'9h',nome:'Café da manhã',itens:[{n:'5 ovos',p:30,c:0,g:25},{n:'10 g de azeite',p:0,c:0,g:9},{n:'200 g de frutas',p:0,c:25,g:0}]},
@@ -640,30 +671,70 @@ function confere(){
   if(tab()==='rewards'){const nv=ganhos.filter(id=>!rw.vistos.includes(id));if(nv.length){novosTela=novosTela.concat(nv);rw.vistos=ganhos.slice();salvaRw();render();return}}
   $('bdg').textContent=ganhos.filter(id=>!rw.vistos.includes(id)).length||'';
   const novos=cq.filter(c=>c.ok&&!rw.anim.includes(c.id));
-  if(novos.length&&!document.querySelector('.rw-ov')){
+  if(novos.length&&!document.querySelector('.fx')){
     const antes=BO.nivel(cq.map(c=>novos.includes(c)?Object.assign({},c,{ok:false}):c)),agora=BO.nivel(cq);
-    celebra(novos,agora.i>antes.i?agora:null);
+    celebra(novos,agora.i>antes.i?agora:null,ganhos.length);
     rw.anim=Array.from(new Set(rw.anim.concat(ganhos)));salvaRw();
   }
 }
-function celebra(novos,subiu){
-  novos=novos.slice().sort((a,b)=>b.nivel-a.nivel);
-  const top=novos[0],nv=subiu?subiu.i:top.nivel,cor=COR[nv][0];
-  const cf=Array.from({length:70},(_,i)=>{const cs=[COR[0][0],COR[1][0],COR[2][0],COR[3][0],COR[4][0],'#fff'];
-    return `<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cs[i%cs.length]};--x:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*900-450).toFixed(0)}deg;--t:${(2.2+Math.random()*1.6).toFixed(2)}s;--d:${(Math.random()*.5).toFixed(2)}s"></i>`}).join('');
-  const lista=subiu?novos:novos.slice(1);
-  const mais=lista.length?`<div class="rw-mais">${lista.map(c=>`<div>${CUP(c.nivel)}<span>${esc(c.nome)}</span></div>`).join('')}</div>`:'';
-  const d=document.createElement('div');
-  d.className='rw-ov';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
-  d.setAttribute('aria-label',subiu?'Subiu de nível':'Troféu conquistado');
-  d.innerHTML=`<div class="rw-cf">${cf}</div><div class="rw-box"><div class="rw-cup" style="--rc:${cor}"><div class="rw-raios"></div><div class="rw-luz"></div>${CUP(nv)}${subiu?`<span class="rw-n">${nv+1}</span>`:''}</div>
-    <small>${subiu?'SUBIU DE NÍVEL':novos.length>1?novos.length+' TROFÉUS CONQUISTADOS':'TROFÉU CONQUISTADO'}</small>
-    <h2>${subiu?'Nível '+esc(subiu.nome):esc(top.nome)}</h2><p>${subiu?(subiu.fim?'todos os troféus':subiu.total+' troféus novos pra buscar'):'nível '+esc(BO.NIVEIS[top.nivel])}</p>${mais}
-    <div class="rw-bt"><button class="ir">VER NO REWARDS</button><button class="fx">Fechar</button></div></div>`;
-  const fecha=()=>d.remove();
-  d.addEventListener('click',e=>{if(e.target.closest('.ir')){fecha();location.hash='rewards';return}if(e.target.closest('.fx')||!e.target.closest('.rw-box'))fecha()});
-  const esc1=e=>{if(e.key==='Escape'){fecha();removeEventListener('keydown',esc1)}};addEventListener('keydown',esc1);
-  document.body.appendChild(d);d.querySelector('.ir').focus({preventScroll:true});
+/* A forja: metal de cada nível (claro, médio, escuro, sombra) e o troféu grande */
+const METAL=[['#ffd9b4','#e2a66f','#b8743d','#5e3416'],['#ffffff','#d5dbe3','#9aa4b0','#47505c'],['#fff4c4','#efcd6a','#bf9733','#5c440d'],['#f3fbff','#c4dcf2','#8aaed2','#3b5b80'],['#dce8ff','#8fb1ff','#5b8ff0','#1d3784']];
+const TG='M26 8H94V16H26ZM30 16H90V44C90 66 77 82 60 82C43 82 30 66 30 44ZM30 22H16C12 22 10 25 10 29V33C10 43 17 49 30 49V42C21 42 18 38 18 33V30H30ZM90 22H104C108 22 110 25 110 29V33C110 43 103 49 90 49V42C99 42 102 38 102 33V30H90ZM53 82H67L64 100H56ZM46 100H74V108H46ZM38 108H82V122H38ZM32 122H88V130H32Z';
+const ONDA=(()=>{let d='M-60 0';for(let x=-60;x<180;x+=20)d+='q5 -3.5 10 0q5 3.5 10 0';return d+'V150H-60Z'})();
+let fxId=0;
+function forja(m,num){
+  const k='fk'+(++fxId),g='fg'+fxId,h='fh'+fxId;
+  return `<svg viewBox="0 0 120 140" aria-hidden="true" class="a"><defs><clipPath id="${k}"><path d="${TG}"/></clipPath>
+    <linearGradient id="${g}" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="${m[1]}"/><stop offset=".3" stop-color="${m[0]}"/><stop offset=".55" stop-color="${m[1]}"/><stop offset=".85" stop-color="${m[2]}"/><stop offset="1" stop-color="${m[3]}"/></linearGradient>
+    <linearGradient id="${h}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <g clip-path="url(#${k})"><rect width="120" height="140" fill="${m[3]}" opacity=".22"/>
+      <g class="fx-metal a"><g class="fx-onda"><path d="${ONDA}" fill="url(#${g})"/></g></g>
+      <path class="fx-reflexo a" d="M40 22C38 40 40 58 49 70" stroke="#fff" stroke-opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect class="fx-brilho" y="-10" width="16" height="160" fill="url(#${h})"/></g>
+    <path class="fx-contorno a" d="${TG}" pathLength="1" fill="none" stroke="${m[0]}" stroke-width="1.8" stroke-linejoin="round"/>
+    ${num?`<text class="fx-numero a" x="60" y="56" text-anchor="middle" font-family="Oxanium" font-weight="800" font-size="28" fill="${m[3]}" stroke="${m[0]}" stroke-width=".8" style="paint-order:stroke">${num}</text>`:''}</svg>`;
+}
+const brasas=()=>{let h='';for(let i=0;i<34;i++){const t=Math.random(),R=(a,b)=>(a+Math.random()*(b-a)).toFixed(0);
+  h+=`<i class="a" style="left:${R(14,86)}%;top:${(92-t*82).toFixed(0)}%;--d:${(.95+t*1.4).toFixed(2)}s;--t:${(.8+Math.random()*.7).toFixed(2)}s;--x:${R(-34,34)}px;--y:${R(-110,-50)}px"></i>`}return `<div class="fx-brasas">${h}</div>`};
+const letras=s=>{let i=0;return s.split(' ').map(w=>`<b>${[...w].map(c=>`<span style="--i:${i++}">${esc(c)}</span>`).join('')}</b>`).join(' ')};
+/* Frase sorteada do banco, sem repetir as últimas que saíram neste aparelho */
+function sorteia(){
+  if(!frases.length)return null;
+  let ult=[];try{ult=JSON.parse(localStorage.getItem('habits.frases')||'[]')}catch(e){}
+  const livres=frases.filter(f=>!ult.includes(f.t)),pool=livres.length?livres:frases,f=pool[Math.floor(Math.random()*pool.length)];
+  try{localStorage.setItem('habits.frases',JSON.stringify(ult.concat(f.t).slice(-Math.min(20,Math.floor(frases.length/2)))))}catch(e){}
+  return f;
+}
+const dataPlaca=()=>{const d=new Date();return d.getDate()+' · '+MS[d.getMonth()].slice(0,3).toUpperCase()+' · '+d.getFullYear()};
+function celebra(novos,subiu,ganhos){
+  const base=ganhos-novos.length,de=BO.conquistas(st()).length;
+  const fila=novos.slice().sort((a,b)=>a.nivel-b.nivel).map((c,i)=>({nome:c.nome,nivel:c.nivel,linha:dataPlaca()+' · '+(base+i+1)+' DE '+de}));
+  if(subiu)fila.push({subiu:true,nome:subiu.nome,nivel:subiu.i,linha:subiu.fim?'TODOS OS TROFÉUS':'NÍVEL '+(subiu.i+1)+' DE 5 · '+subiu.total+' TROFÉUS',total:subiu.fim?0:subiu.total});
+  const ov=document.createElement('div');ov.className='fx';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  const fecha=()=>{ov.remove();removeEventListener('keydown',tecla)},tecla=e=>{if(e.key==='Escape')fecha()};
+  addEventListener('keydown',tecla);document.body.appendChild(ov);
+  const mostra=i=>{
+    const x=fila[i],m=METAL[x.nivel],ult=i===fila.length-1,f=sorteia();
+    ov.classList.remove('fx-pula');['m1','m2','m3','m4'].forEach((v,j)=>ov.style.setProperty('--'+v,m[j]));
+    ov.setAttribute('aria-label',x.subiu?'Subiu de nível: '+x.nome:'Troféu conquistado: '+x.nome);
+    const barras=fila.length>1?`<div class="fx-fila">${fila.map((_,j)=>`<i class="${j<i?'ja':j===i?'ag a':''}"></i>`).join('')}</div>`:'';
+    const vaga=`<svg viewBox="0 0 120 140" aria-hidden="true" class="a" style="--i:IDX"><path d="${TG}" fill="none" stroke="${m[1]}" stroke-width="6" stroke-linejoin="round"/></svg>`;
+    ov.innerHTML=`${barras}<div class="fx-palco">
+      <div class="fx-selo a">${x.subiu?'Subiu de nível':'Troféu'} · <b>${x.subiu?'Nível '+(x.nivel+1):esc(BO.NIVEIS[x.nivel])}</b></div>
+      <div class="fx-forja"><div class="fx-boia">${forja(m,x.subiu?x.nivel+1:0)}</div>${brasas()}</div>
+      <h2 class="fx-nome a">${letras(x.nome)}</h2>
+      <div class="fx-placa a">${f?`<p class="a">${esc(f.t)}</p>${f.a?`<em class="a">${esc(f.a)}</em>`:''}`:''}<small class="a">${esc(x.linha)}</small></div>
+      ${x.total?`<div class="fx-vagas">${Array.from({length:x.total},(_,j)=>vaga.replace('IDX',j)).join('')}</div>`:''}
+      <div class="fx-acoes a">${ult?'<button class="ir">VER NO REWARDS</button>':`<button class="ir prox">PRÓXIMO · ${i+2} DE ${fila.length}</button>`}<button class="sai">Fechar</button></div></div>`;
+    ov.querySelector('.fx-acoes button').focus({preventScroll:true});
+    ov.onclick=e=>{
+      if(e.target.closest('.prox')){mostra(i+1);return}
+      if(e.target.closest('.ir')){fecha();location.hash='rewards';return}
+      if(e.target.closest('.sai')){fecha();return}
+      ov.classList.add('fx-pula');
+    };
+  };
+  mostra(0);
 }
 
 function render(){
@@ -762,6 +833,7 @@ function pedeLogin(){
   db.collection('treino').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());treino=o;render()},fail);
   db.collection('exercicios').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());exs=o;render()},fail);
   db.doc('config/treino').onSnapshot(s=>{cfgTreino=s.exists?s.data():null;render()},fail);
+  db.doc('frases/lista').onSnapshot(s=>{frases=s.exists&&Array.isArray(s.data().frases)?s.data().frases:[]},fail);
   db.doc('config/rewards').onSnapshot(s=>{rw=s.exists?s.data():{anim:[],vistos:[]};rwOk=true;render()},fail);
 })();
 /* Voltou pro app (ex.: depois de lançar comida pelo Claude): puxa de novo */
