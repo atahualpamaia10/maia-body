@@ -32,7 +32,8 @@ export function estado(BO, rows) {
   const p = s.perfil || {};
   s.meta = { kcal: +p.kcal || 0, p: +p.p || 0, c: +p.c || 0, g: +p.g || 0 };
   s.metas = Object.assign({}, BO.METAS, s.cfgTreino.metas || {});
-  s.av = { pend: {}, env: {}, ganhos: {}, ...s.avisos };
+  /* cópia funda: mexer em s.av não pode mexer em s.avisos, senão a comparação no fim não vê a mudança e nada é gravado */
+  s.av = JSON.parse(JSON.stringify({ pend: {}, env: {}, ganhos: {}, ...s.avisos }));
   return s;
 }
 
