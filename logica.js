@@ -37,9 +37,26 @@
     return t.kcal >= 0.9 * meta.kcal && t.kcal <= 1.1 * meta.kcal && protOk(t, meta);
   }
 
+  /* Meta e plano que valiam numa data. config/historico guarda {lista: [{desde, meta, refeicoes}]}:
+     vale a última entrada com desde até a data (data antes da primeira: a primeira).
+     Sem histórico, valem os atuais (config/perfil e plano/padrao). Assim mudar a meta não muda o resultado dos dias passados. */
+  function vigente(hist, data, plano, meta) {
+    const l = ((hist && hist.lista) || []).filter(h => h && h.desde && h.meta && Array.isArray(h.refeicoes))
+      .sort((a, b) => a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0);
+    if (!l.length) return { plano, meta };
+    const h = l.filter(x => x.desde <= data).pop() || l[0], m = h.meta;
+    return { plano: { refeicoes: h.refeicoes }, meta: { kcal: +m.kcal || 0, p: +m.p || 0, c: +m.c || 0, g: +m.g || 0 } };
+  }
+  /* Dia fechado julgado pela meta e pelo plano da data dele */
+  function fechadoEm(dias, d, hist, plano, meta) {
+    if (!dias[d]) return false;
+    const v = vigente(hist, d, plano, meta);
+    return fechado(dias[d], v.plano, v.meta);
+  }
+
   /* Sequência: dias fechados seguidos até hoje; hoje ainda aberto não quebra */
-  function sequencia(dias, plano, meta, hoje) {
-    const ok = d => !!dias[d] && fechado(dias[d], plano, meta);
+  function sequencia(dias, plano, meta, hoje, hist) {
+    const ok = d => fechadoEm(dias, d, hist, plano, meta);
     let d = ok(hoje) ? hoje : soma1(hoje, -1), n = 0;
     while (ok(d)) { n++; d = soma1(d, -1); }
     return n;
@@ -159,9 +176,9 @@
     const { dias, plano, meta, meds, pesos } = st;
     const treino = st.treino || {}, exs = st.exs || {}, metas = st.metas || METAS;
     const datas = Object.keys(dias);
-    const fech = d => fechado(dias[d], plano, meta);
+    const fech = d => fechadoEm(dias, d, st.hist, plano, meta);
     const best = maiorSeq(datas, fech);
-    const protBest = maiorSeq(datas, d => protOk(totalDia(dias[d], plano), meta));
+    const protBest = maiorSeq(datas, d => { const v = vigente(st.hist, d, plano, meta); return protOk(totalDia(dias[d], v.plano), v.meta); });
     const o = ordena(meds), mc = o.filter(completa), base = mc[0];
     const ps = pesos.map(p => p.data).sort();
     let semanas = 0, bestSem = 0;
@@ -342,6 +359,6 @@
     return { tipo: 'mantem', kg, hi };
   }
 
-  const api = { MUSC, PRIORIDADE, METAS, segunda, seriesMusc, ultimoMusc, sugestoes, e1rm, forca, sessoes, melhor, cargaDe, cargaRef, progressao, kcal, soma, iso, soma1, entre, itensDaRefeicao, totalDia, marcadas, fechado, sequencia, maiorSeq, MED, COMPLETA, ordena, completa, shapeDe, shapeAtual, shapeLevel, bracoC, alertaCintura, recordes, proximas, gasto, TIPOS, nomeTipo, atividades, NIVEIS, MARCOS, conquistas, nivel, corpoEm, formas, REF };
+  const api = { MUSC, PRIORIDADE, METAS, segunda, seriesMusc, ultimoMusc, sugestoes, e1rm, forca, sessoes, melhor, cargaDe, cargaRef, progressao, kcal, soma, iso, soma1, entre, itensDaRefeicao, totalDia, marcadas, fechado, vigente, fechadoEm, sequencia, maiorSeq, MED, COMPLETA, ordena, completa, shapeDe, shapeAtual, shapeLevel, bracoC, alertaCintura, recordes, proximas, gasto, TIPOS, nomeTipo, atividades, NIVEIS, MARCOS, conquistas, nivel, corpoEm, formas, REF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BO = api;
 })(this);

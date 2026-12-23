@@ -375,7 +375,7 @@ const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 
 /* Estado */
 let db=null,ok=false,exemplo=false;
-let perfil=null,plano=null,dias={},meds=[],pesos=[],vo2=[],treino={},exs={},cfgTreino=null;
+let perfil=null,plano=null,hist=null,dias={},meds=[],pesos=[],vo2=[],treino={},exs={},cfgTreino=null;
 let rw=null,rwOk=false,novosTela=[],rwTimer=null,frases=[];
 let trModo='semana',trOff=0,exAberto=null;
 let sel=hojeISO(),aberta=null,parte='bracoD',calOff=0,erroTxt='',tpAberto=false;
@@ -423,7 +423,9 @@ function carregaExemplo(){
 
 const meta=()=>({kcal:+perfil.kcal||0,p:+perfil.p||0,c:+perfil.c||0,g:+perfil.g||0});
 const pronto=()=>ok&&perfil&&plano;
-const st=()=>({dias,plano,meta:meta(),meds,pesos,vo2,treino,exs,metas:metasTr()});
+/* Meta e plano que valiam na data (histórico em config/historico; sem ele, os atuais) */
+const vig=d=>BO.vigente(hist,d,plano,meta());
+const st=()=>({dias,plano,meta:meta(),hist,meds,pesos,vo2,treino,exs,metas:metasTr()});
 const tab=()=>({'#hoje':'hoje','#treino':'treino','#corpo':'corpo','#rewards':'rewards'}[location.hash]||'home');
 const rot=m=>m.rotulo||dtxt(m.data)+'/'+m.data.slice(2,4);
 const dlt=v=>(v>0?'+':'-')+n1(Math.abs(v));
@@ -450,18 +452,18 @@ function ativDia(dia){
 
 /* ---------- Hoje ---------- */
 function vHoje(){
-  const m=meta(),dia=dias[sel]||{},t=BO.totalDia(dia,plano),fech=BO.fechado(dia,plano,m);
+  const v=vig(sel),m=v.meta,pl=v.plano,dia=dias[sel]||{},t=BO.totalDia(dia,pl),fech=BO.fechado(dia,pl,m);
   const st1=(cls,l,v,mt)=>`<div class="stat ${cls}${v>mt*1.1?' over':''}"><span>${l}</span>${bar('',pct(v,mt))}<em>${n0(v)}/${n0(mt)}</em></div>`;
   const up=pesos.slice().sort((a,b)=>a.data<b.data?1:-1)[0],kg=up?up.kg:perfil.peso;
-  const feitas=BO.marcadas(dia,plano),faltaR=plano.refeicoes.length-feitas,faltaP=Math.max(0,m.p*.9-t.p);
+  const feitas=BO.marcadas(dia,pl),faltaR=pl.refeicoes.length-feitas,faltaP=Math.max(0,m.p*.9-t.p);
   const falta=[faltaR?`falta${faltaR>1?'m':''} ${faltaR} ${faltaR>1?'refeições':'refeição'}`:'',faltaP?`faltam ${n0(faltaP)} g de proteína`:'',t.kcal>m.kcal*1.1?`passou ${n0(t.kcal-m.kcal*1.1)} kcal do limite`:'',!faltaR&&t.kcal<m.kcal*.9?`faltam ${n0(m.kcal*.9-t.kcal)} kcal`:''].filter(Boolean).join(', ');
   const boss=fech?`<div class="boss win"><b>CHEFÃO DERROTADO:</b> dia fechado.</div>`:`<div class="boss"><b>CHEFÃO DO DIA:</b> ${falta}.</div>`;
   const attr=`<div><h3>ATRIBUTOS DE HOJE<span>${t.kcal<=m.kcal?n0(m.kcal-t.kcal)+' kcal faltando':n0(t.kcal-m.kcal)+' kcal acima'}</span></h3>${st1('hp','Energia',t.kcal,m.kcal)}${st1('str','Proteína',t.p,m.p)}${st1('sta','Carbo',t.c,m.c)}${st1('res','Gordura',t.g,m.g)}${boss}<p class="small">Gasto estimado: ${n0(BO.gasto(kg,perfil))} kcal com ${n1(kg)} kg (fórmula da planilha). O dia fecha com as quatro refeições, calorias entre 90% e 110% e proteína a partir de 90%.</p></div>`;
-  const qs=plano.refeicoes.map(r=>{
+  const qs=pl.refeicoes.map(r=>{
     const e=dia.ref&&dia.ref[r.id]||{},on=!!e.ok,its=e.itens&&e.itens.length?e.itens:r.itens,isOpen=aberta===r.id;
     return `<div class="q${on?' done':''}"><button class="bx" data-chk="${r.id}" aria-pressed="${on}" aria-label="Marcar ${esc(r.nome)}">${on?CHK:''}</button><button class="qn" data-open="${r.id}" aria-expanded="${isOpen}"><b>${esc(r.hora)} ${esc(r.nome)}</b><small${e.troca?' class="tr"':''}>${e.troca?'trocou por '+esc(e.troca):esc(its.map(i=>i.n).join(', '))} · ${n0(BO.kcal(BO.soma(its)))} kcal</small></button><span></span></div>${isOpen?`<div class="qx"><ul>${its.map(i=>`<li><span>${esc(i.n)}</span><span>${n1(i.p)}P ${n1(i.c)}C ${n1(i.g)}G</span></li>`).join('')}</ul></div>`:''}`}).join('');
   const ex=dia.extras||[];
-  const quests=`<div><h3>MISSÕES DO DIA<span>${feitas}/${plano.refeicoes.length}</span></h3>${qs}<h3>ATIVIDADES DO DIA<span>fora do dia fechado</span></h3>${ativDia(dia)}${ex.length?`<h3>FORA DO PLANO<span>${n0(ex.reduce((a,i)=>a+BO.kcal(i),0))} kcal</span></h3><ul class="lst">${ex.map(i=>`<li><span>${esc(i.n)}</span><span>${n0(BO.kcal(i))} kcal</span></li>`).join('')}</ul>`:''}</div>`;
+  const quests=`<div><h3>MISSÕES DO DIA<span>${feitas}/${pl.refeicoes.length}</span></h3>${qs}<h3>ATIVIDADES DO DIA<span>fora do dia fechado</span></h3>${ativDia(dia)}${ex.length?`<h3>FORA DO PLANO<span>${n0(ex.reduce((a,i)=>a+BO.kcal(i),0))} kcal</span></h3><ul class="lst">${ex.map(i=>`<li><span>${esc(i.n)}</span><span>${n0(BO.kcal(i))} kcal</span></li>`).join('')}</ul>`:''}</div>`;
   const diaTxt=BO.entre(sel,hojeISO())===0?'hoje':BO.entre(sel,hojeISO())===1?'ontem':DS[new Date(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8)).getDay()]+' '+dtxt(sel);
   const dbar=`<div class="dia"><button class="rb" id="prev" aria-label="Dia anterior">&lt;</button><span id="diaTxt">${esc(diaTxt)}</span><button class="rb" id="next" aria-label="Próximo dia" ${sel>=hojeISO()?'disabled':''}>&gt;</button></div>`;
   return `${dbar}<div class="grid">${attr}${quests}</div>`;
@@ -636,7 +638,7 @@ function vRewards(){
   const y=base.getFullYear(),mo=base.getMonth(),first=new Date(y,mo,1).getDay(),nd=new Date(y,mo+1,0).getDate(),h=hojeISO();
   let cells=['D','S','T','Q','Q','S','S'].map(d=>`<span>${d}</span>`).join('');for(let i=0;i<first;i++)cells+='<b class="x"></b>';
   let fech=0;
-  for(let d=1;d<=nd;d++){const k=BO.iso(new Date(y,mo,d)),dd=dias[k],f=dd&&BO.fechado(dd,plano,m),p=dd&&BO.marcadas(dd,plano)>0;if(f)fech++;cells+=`<b class="${k>h?'fu':f?'f':p?'p':''}${k===h?' h':''}">${d}</b>`}
+  for(let d=1;d<=nd;d++){const k=BO.iso(new Date(y,mo,d)),dd=dias[k],f=BO.fechadoEm(dias,k,hist,plano,m),p=dd&&BO.marcadas(dd,vig(k).plano)>0;if(f)fech++;cells+=`<b class="${k>h?'fu':f?'f':p?'p':''}${k===h?' h':''}">${d}</b>`}
   const cal=`<div><h3>${MS[mo].toUpperCase()} ${y}<span class="calh"><button class="rb" id="cprev" aria-label="Mês anterior">&lt;</button><button class="rb" id="cnext" aria-label="Próximo mês" ${calOff>=0?'disabled':''}>&gt;</button></span></h3><div class="cal">${cells}</div><p class="small">${fech} ${fech===1?'dia fechado':'dias fechados'}. Azul é dia fechado; azul-escuro, dia com alguma refeição marcada.</p></div>`;
   const tro=BO.NIVEIS.map((nome,i)=>{const l=cq.filter(c=>c.nivel===i);return `<div class="full"><h3>${nome.toUpperCase()}<span>${l.filter(c=>c.ok).length} de ${l.length}</span></h3><div class="tro">${l.map(c=>`<div class="${c.ok?(novosTela.includes(c.id)?'novo':''):'off'}">${novosTela.includes(c.id)?'<em>NOVO</em>':''}${CUP(i)}<b>${esc(c.nome)}</b><small>${c.ok?'conquistado':esc(c.prog)}</small></div>`).join('')}</div></div>`}).join('');
   const rec=BO.recordes(meds);
@@ -647,18 +649,18 @@ function vRewards(){
 /* ---------- Home: hoje, os últimos 7 dias, as atividades e os troféus do nível ---------- */
 function ring(p,v,t){const c=2*Math.PI*30;return `<div class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" style="stroke:var(--pan)" stroke-width="9"/><circle cx="36" cy="36" r="30" fill="none" style="stroke:var(--ac)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*Math.max(0,Math.min(1,p))).toFixed(1)} ${c.toFixed(1)}"/></svg><div><b>${v}</b><small>${t}</small></div></div>`}
 function vHome(){
-  const m=meta(),h=hojeISO(),dia=dias[h]||{},t=BO.totalDia(dia,plano),feitas=BO.marcadas(dia,plano),fech=BO.fechado(dia,plano,m);
+  const h=hojeISO(),v=vig(h),m=v.meta,pl=v.plano,dia=dias[h]||{},t=BO.totalDia(dia,pl),feitas=BO.marcadas(dia,pl),fech=BO.fechado(dia,pl,m);
   const dt=new Date(),cab=`${DS[dt.getDay()].toUpperCase()}, ${dt.getDate()} DE ${MS[dt.getMonth()].slice(0,3).toUpperCase()}`;
   const fk=m.kcal-t.kcal,fp=m.p-t.p;
   const rings=`<div class="rings">${ring(m.kcal?t.kcal/m.kcal:0,fk>=0?n0(fk):'+'+n0(-fk),fk>=0?'kcal ainda pro dia':'kcal acima da meta')}${ring(m.p?t.p/m.p:0,fp>0?n0(fp)+' g':'feito',fp>0?'proteína ainda pro dia':'proteína do dia batida')}</div>`;
-  const ref4=`<div class="ref4">${plano.refeicoes.map(r=>{const e=dia.ref&&dia.ref[r.id]||{},on=!!e.ok,its=e.itens&&e.itens.length?e.itens:r.itens;return `<button class="${on?'done':''}" data-chk="${r.id}" aria-pressed="${on}" aria-label="Marcar ${esc(r.nome)}"><span class="chk${on?' on':''}"></span><span class="t">${esc(r.hora)}</span><span class="n">${esc(r.nome)}</span><span class="k">${n0(BO.kcal(BO.soma(its)))} kcal</span></button>`}).join('')}</div>`;
-  const cHoje=`<div class="card hj"><h3>HOJE · ${cab}<span>${fech?'dia fechado':feitas+' de '+plano.refeicoes.length+' refeições'}</span></h3>${rings}${ref4}${ativDia(dia)}</div>`;
+  const ref4=`<div class="ref4">${pl.refeicoes.map(r=>{const e=dia.ref&&dia.ref[r.id]||{},on=!!e.ok,its=e.itens&&e.itens.length?e.itens:r.itens;return `<button class="${on?'done':''}" data-chk="${r.id}" aria-pressed="${on}" aria-label="Marcar ${esc(r.nome)}"><span class="chk${on?' on':''}"></span><span class="t">${esc(r.hora)}</span><span class="n">${esc(r.nome)}</span><span class="k">${n0(BO.kcal(BO.soma(its)))} kcal</span></button>`}).join('')}</div>`;
+  const cHoje=`<div class="card hj"><h3>HOJE · ${cab}<span>${fech?'dia fechado':feitas+' de '+pl.refeicoes.length+' refeições'}</span></h3>${rings}${ref4}${ativDia(dia)}</div>`;
   /* últimos 7 dias: o quadrado é a dieta; os pontinhos, treino, alongamento e meditação */
-  const datas=Object.keys(dias),fz=d=>!!dias[d]&&BO.fechado(dias[d],plano,m);
+  const datas=Object.keys(dias),fz=d=>BO.fechadoEm(dias,d,hist,plano,meta());
   let tr7=0;
-  const sem=[6,5,4,3,2,1,0].map(i=>{const k=BO.soma1(h,-i),dd=dias[k]||{},f=fz(k),p=BO.marcadas(dd,plano)>0,tr=(dd.treinos||[]).length;tr7+=tr;
+  const sem=[6,5,4,3,2,1,0].map(i=>{const k=BO.soma1(h,-i),dd=dias[k]||{},f=fz(k),p=BO.marcadas(dd,vig(k).plano)>0,tr=(dd.treinos||[]).length;tr7+=tr;
     return `<div><span>${'DSTQQSS'[new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8)).getDay()]}</span><b class="${f?'f':p?'p':''}${i===0?' h':''}">${+k.slice(8)}</b><div class="d3"><i class="${tr?'on':''}"></i><i class="${dd.along?'on':''}"></i><i class="${dd.medit?'on':''}"></i></div></div>`}).join('');
-  const seq=BO.sequencia(dias,plano,m,h),rec=BO.maiorSeq(datas,fz);
+  const seq=BO.sequencia(dias,plano,meta(),h,hist),rec=BO.maiorSeq(datas,fz);
   const c7=`<div class="card"><h3>ÚLTIMOS 7 DIAS</h3><div class="sem">${sem}</div><div class="leg"><span><i style="background:var(--ac)"></i>dieta fechada: as 4 refeições, calorias e proteína na meta</span><span><i style="background:var(--acDim);box-shadow:inset 0 0 0 1.5px var(--ac)"></i>marcou parte da dieta</span><span>Pontinhos, na ordem: treino, alongamento, meditação</span></div><div class="linha"><span><b>${seq}</b> ${seq===1?'dia seguido':'dias seguidos'}</span><span>recorde <b>${rec}</b></span><span><b>${tr7}</b> ${tr7===1?'treino':'treinos'} em 7 dias</span></div></div>`;
   /* atividades: total de cada uma e a barra até o próximo troféu */
   const at=BO.atividades(dias),M=BO.MARCOS;
@@ -876,6 +878,7 @@ function pedeLogin(){
   const lista=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
   db.doc('config/perfil').onSnapshot(s=>{clearTimeout(timer);ok=true;perfil=s.exists?s.data():null;render()},fail);
   db.doc('plano/padrao').onSnapshot(s=>{plano=s.exists?s.data():null;render()},fail);
+  db.doc('config/historico').onSnapshot(s=>{hist=s.exists?s.data():null;render()},fail);
   db.collection('dias').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());dias=o;render()},fail);
   db.collection('medidas').onSnapshot(s=>{meds=lista(s);render()},fail);
   db.collection('pesos').onSnapshot(s=>{pesos=lista(s);render()},fail);

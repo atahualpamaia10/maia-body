@@ -24,6 +24,7 @@ export function estado(BO, rows) {
     else if (c === 'vo2') s.vo2.push(data);
     else if (c === 'plano' && id === 'padrao') s.plano = data;
     else if (c === 'config' && id === 'perfil') s.perfil = data;
+    else if (c === 'config' && id === 'historico') s.hist = data;
     else if (c === 'config' && id === 'treino') s.cfgTreino = data || {};
     else if (c === 'config' && id === 'rewards') s.rewards = Object.assign({ anim: [], vistos: [] }, data);
     else if (c === 'config' && id === 'avisos') s.avisos = data || {};
@@ -35,7 +36,9 @@ export function estado(BO, rows) {
   return s;
 }
 
-const cqDe = (BO, s) => BO.conquistas({ dias: s.dias, plano: s.plano, meta: s.meta, meds: s.meds, pesos: s.pesos, treino: s.treino, exs: s.exs, metas: s.metas, vo2: s.vo2 });
+/* Meta e plano que valiam na data (os mesmos da tela) */
+const vg = (BO, s, d) => BO.vigente(s.hist, d, s.plano, s.meta);
+const cqDe = (BO, s) => BO.conquistas({ dias: s.dias, plano: s.plano, meta: s.meta, hist: s.hist, meds: s.meds, pesos: s.pesos, treino: s.treino, exs: s.exs, metas: s.metas, vo2: s.vo2 });
 
 /* Troféu de contagem que sai com mais 1 (treinos, alongamentos, semanas completas, aumentos de carga) */
 function falta1(cq, re) {
@@ -108,14 +111,14 @@ function treino(BO, s, hoje) {
 
 /* 19h30 (jantar às 20h): quanto falta e quanto pôr no prato. Refeição de antes não marcada conta como a do plano. */
 function dieta(BO, s, hoje) {
-  const refs = s.plano.refeicoes || [], jan = refs.find(r => r.id === 'r20') || refs[refs.length - 1];
+  const v = vg(BO, s, hoje), refs = v.plano.refeicoes || [], jan = refs.find(r => r.id === 'r20') || refs[refs.length - 1];
   if (!jan) return [];
   const dia = JSON.parse(JSON.stringify(s.dias[hoje] || {}));
   dia.ref = dia.ref || {};
   if (dia.ref[jan.id] && dia.ref[jan.id].ok) return [];
   const naoMarcadas = refs.filter(r => r !== jan && !(dia.ref[r.id] && dia.ref[r.id].ok));
   naoMarcadas.forEach(r => { dia.ref[r.id] = { ok: true }; });
-  const t = BO.totalDia(dia, s.plano), m = s.meta;
+  const t = BO.totalDia(dia, v.plano), m = v.meta;
   /* Proporção do jantar do plano: o item de proteína e o de carboidrato, por grama */
   const gr = i => +((/(\d+)\s*g/.exec(i.n || '') || [])[1]) || 0;
   const ip = jan.itens.find(i => i.p > 0 && gr(i)), ic = jan.itens.find(i => i.c > 0 && !(i.p > 0) && gr(i));
@@ -134,21 +137,22 @@ function dieta(BO, s, hoje) {
 
 /* 22h30, só com o dia aberto: o que falta e a sequência em jogo */
 function noite(BO, s, hoje) {
-  const dia = s.dias[hoje] || {}, m = s.meta, refs = s.plano.refeicoes || [];
-  if (BO.fechado(dia, s.plano, m)) return [];
-  const t = BO.totalDia(dia, s.plano), falta = [], linhas = [];
+  const v = vg(BO, s, hoje), dia = s.dias[hoje] || {}, m = v.meta, refs = v.plano.refeicoes || [];
+  if (BO.fechado(dia, v.plano, m)) return [];
+  const t = BO.totalDia(dia, v.plano), falta = [], linhas = [];
   const nm = refs.filter(r => !(dia.ref && dia.ref[r.id] && dia.ref[r.id].ok)).map(r => min(r.nome));
   if (nm.length) linhas.push('Falta marcar ' + lista(nm) + '.');
   if (t.kcal < 0.9 * m.kcal) falta.push(`${n0(0.9 * m.kcal - t.kcal)} kcal`);
   if (t.p < 0.9 * m.p) falta.push(`${n0(0.9 * m.p - t.p)} g de proteína`);
   if (falta.length) linhas.push('Pro mínimo do dia: mais ' + lista(falta) + '.');
   if (t.kcal > 1.1 * m.kcal) linhas.push(`Passou ${n0(t.kcal - 1.1 * m.kcal)} kcal do limite do dia.`);
-  const seq = BO.sequencia(s.dias, s.plano, m, hoje), cq = cqDe(BO, s), ok = id => (cq.find(c => c.id === id) || {}).ok;
+  const seq = BO.sequencia(s.dias, s.plano, s.meta, hoje, s.hist), cq = cqDe(BO, s), ok = id => (cq.find(c => c.id === id) || {}).ok;
   const marco = [7, 30, 100].find(n => seq + 1 === n && !ok('seq' + n));
   if (marco) linhas.push(`Fechando hoje, sai o troféu de ${marco} dias seguidos.`);
   else linhas.push(seq ? `Sequência de ${seq} ${seq === 1 ? 'dia fechado' : 'dias fechados'} em jogo.` : 'Fechando hoje, começa uma sequência nova.');
   let ps = 0;
-  for (let d = BO.soma1(hoje, -1); s.dias[d] && BO.totalDia(s.dias[d], s.plano).p >= 0.9 * m.p; d = BO.soma1(d, -1)) ps++;
+  const protDia = d => { const x = vg(BO, s, d); return BO.totalDia(s.dias[d], x.plano).p >= 0.9 * x.meta.p; };
+  for (let d = BO.soma1(hoje, -1); s.dias[d] && protDia(d); d = BO.soma1(d, -1)) ps++;
   if (ps === 6 && t.p < 0.9 * m.p && !ok('prot7')) linhas.push('Batendo a proteína hoje, sai a Semana de proteína.');
   falta1(cq, /^(along|medit)\d+$/).filter(c => !(c.id.startsWith('along') ? dia.along : dia.medit)).slice(0, 1)
     .forEach(c => linhas.push(mais1(c)));
@@ -158,7 +162,7 @@ function noite(BO, s, hoje) {
 /* Domingo 21h: a semana de segunda a hoje */
 function semana(BO, s, hoje) {
   const seg = BO.segunda(hoje), ds = Array.from({ length: BO.entre(seg, hoje) + 1 }, (_, i) => BO.soma1(seg, i));
-  const fech = ds.filter(d => s.dias[d] && BO.fechado(s.dias[d], s.plano, s.meta)).length;
+  const fech = ds.filter(d => BO.fechadoEm(s.dias, d, s.hist, s.plano, s.meta)).length;
   const tr = ds.reduce((a, d) => a + ((s.dias[d] || {}).treinos || []).length, 0);
   const al = ds.filter(d => (s.dias[d] || {}).along).length, me = ds.filter(d => (s.dias[d] || {}).medit).length;
   const linhas = [`${fech} de 7 dias fechados. ${tr} ${tr === 1 ? 'treino' : 'treinos'}, ${al} ${al === 1 ? 'alongamento' : 'alongamentos'} e ${me} ${me === 1 ? 'meditação' : 'meditações'}.`];
